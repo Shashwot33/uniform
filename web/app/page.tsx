@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Footer } from "../components/Footer";
 import { GarmentStudio } from "../components/designer/GarmentStudio";
+import { ExplodingUniformHero } from "../components/ExplodingUniformHero";
 import { Nav } from "../components/Nav";
 import { QuoteForm } from "../components/QuoteForm";
 import styles from "./home.module.css";
@@ -34,6 +35,7 @@ export default function Home() {
       </div>
     </section>
     <section className="home-intro-strip" aria-label="Uniform Nepal strengths"><p>Uniforms are not stock. They are your school, made tangible.</p><div><span>Custom colours</span><span>Approved samples</span><span>Institutional quantities</span></div></section>
+    <ExplodingUniformHero />
     <section className="home-families">
       <div className="section-heading"><p className="eyebrow">One partner, every layer</p><h2>Build a complete<br />uniform system.</h2></div>
       <div className="family-list">{families.map(([number, title, copy]) => <article key={number} className="family-card"><span>{number}</span><h3>{title}</h3><p>{copy}</p><Link href="/products">Explore uniforms <b>↗</b></Link></article>)}</div>

@@ -100,22 +100,41 @@ function buildUniform(kind: string, colour: string, logo: string) {
   return figure;
 }
 
+function disposeObject(root: THREE.Object3D) {
+  root.traverse((node) => {
+    if (!(node instanceof THREE.Mesh)) return;
+    node.geometry.dispose();
+    const materials = Array.isArray(node.material) ? node.material : [node.material];
+    materials.forEach((entry) => entry.dispose());
+  });
+}
+
 export function WebGLUniform({ kind, colour, logo }: Props) {
   const mount = useRef<HTMLDivElement>(null);
+  const sceneRef = useRef<THREE.Scene | null>(null);
+  const figureRef = useRef<THREE.Group | null>(null);
+  const rotationRef = useRef({ current: 0, target: 0 });
+  const scheduleRenderRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
     const root = mount.current;
     if (!root) return;
+    const width = Math.max(root.clientWidth, 1);
+    const height = Math.max(root.clientHeight, 1);
     const scene = new THREE.Scene();
     scene.background = new THREE.Color("#eaf1f5");
-    const camera = new THREE.PerspectiveCamera(35, root.clientWidth / root.clientHeight, 0.1, 100);
+    sceneRef.current = scene;
+
+    const camera = new THREE.PerspectiveCamera(35, width / height, 0.1, 100);
     camera.position.set(0, 0, 7.6);
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.setSize(root.clientWidth, root.clientHeight);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: "high-performance" });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    renderer.setSize(width, height);
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     root.appendChild(renderer.domElement);
+
     scene.add(new THREE.HemisphereLight("#ffffff", "#6f8293", 2.4));
     const key = new THREE.DirectionalLight("#ffffff", 2.6);
     key.position.set(4, 6, 6);
@@ -124,56 +143,116 @@ export function WebGLUniform({ kind, colour, logo }: Props) {
     const fill = new THREE.DirectionalLight("#d7e7f0", 1.1);
     fill.position.set(-4, 2, 3);
     scene.add(fill);
-    const floor = shape(scene, new THREE.CircleGeometry(2.5, 64), "#d4e1e8", [0, -2.2, 0], [-Math.PI / 2, 0, 0]);
+    const floor = shape(scene, new THREE.CircleGeometry(2.5, 48), "#d4e1e8", [0, -2.2, 0], [-Math.PI / 2, 0, 0]);
     floor.receiveShadow = true;
-    const figure = buildUniform(kind, colour, logo);
-    figure.position.y = -0.3;
-    scene.add(figure);
+
+    let frame = 0;
+    let isVisible = true;
+
+    const renderScene = () => {
+      renderer.render(scene, camera);
+    };
+
+    const tick = () => {
+      frame = 0;
+      if (!isVisible) return;
+      const fig = figureRef.current;
+      const rot = rotationRef.current;
+      const delta = rot.target - rot.current;
+      if (Math.abs(delta) > 0.0005) {
+        rot.current += delta * 0.12;
+        if (fig) fig.rotation.y = rot.current;
+        renderScene();
+        frame = requestAnimationFrame(tick);
+      } else {
+        rot.current = rot.target;
+        if (fig) fig.rotation.y = rot.current;
+        renderScene();
+      }
+    };
+
+    const scheduleRender = () => {
+      if (!isVisible || frame) return;
+      frame = requestAnimationFrame(tick);
+    };
+    scheduleRenderRef.current = scheduleRender;
 
     let pointerX: number | null = null;
-    let targetRotation = 0;
-    const down = (event: PointerEvent) => { pointerX = event.clientX; renderer.domElement.setPointerCapture(event.pointerId); };
+    const down = (event: PointerEvent) => {
+      pointerX = event.clientX;
+      renderer.domElement.setPointerCapture(event.pointerId);
+    };
     const move = (event: PointerEvent) => {
       if (pointerX === null) return;
-      targetRotation += (event.clientX - pointerX) * 0.012;
+      rotationRef.current.target += (event.clientX - pointerX) * 0.012;
       pointerX = event.clientX;
+      scheduleRender();
     };
-    const up = () => { pointerX = null; };
+    const up = () => {
+      pointerX = null;
+    };
+
     renderer.domElement.addEventListener("pointerdown", down);
     renderer.domElement.addEventListener("pointermove", move);
     renderer.domElement.addEventListener("pointerup", up);
     renderer.domElement.addEventListener("pointercancel", up);
-    let frame = 0;
-    const animate = () => {
-      frame = requestAnimationFrame(animate);
-      figure.rotation.y += (targetRotation - figure.rotation.y) * 0.08;
-      renderer.render(scene, camera);
-    };
-    animate();
+
     const resize = () => {
-      camera.aspect = root.clientWidth / root.clientHeight;
+      const nextWidth = Math.max(root.clientWidth, 1);
+      const nextHeight = Math.max(root.clientHeight, 1);
+      camera.aspect = nextWidth / nextHeight;
       camera.updateProjectionMatrix();
-      renderer.setSize(root.clientWidth, root.clientHeight);
+      renderer.setSize(nextWidth, nextHeight);
+      scheduleRender();
     };
-    const observer = new ResizeObserver(resize);
-    observer.observe(root);
+    const resizeObserver = new ResizeObserver(resize);
+    resizeObserver.observe(root);
+
+    const intersectionObserver = new IntersectionObserver(
+      (entries) => {
+        isVisible = entries.some((entry) => entry.isIntersecting);
+        if (isVisible) scheduleRender();
+        else if (frame) {
+          cancelAnimationFrame(frame);
+          frame = 0;
+        }
+      },
+      { threshold: 0.01 },
+    );
+    intersectionObserver.observe(root);
+
+    scheduleRender();
 
     return () => {
-      cancelAnimationFrame(frame);
-      observer.disconnect();
+      if (frame) cancelAnimationFrame(frame);
+      scheduleRenderRef.current = null;
+      resizeObserver.disconnect();
+      intersectionObserver.disconnect();
       renderer.domElement.removeEventListener("pointerdown", down);
       renderer.domElement.removeEventListener("pointermove", move);
       renderer.domElement.removeEventListener("pointerup", up);
       renderer.domElement.removeEventListener("pointercancel", up);
-      scene.traverse((node) => {
-        if (!(node instanceof THREE.Mesh)) return;
-        node.geometry.dispose();
-        const materials = Array.isArray(node.material) ? node.material : [node.material];
-        materials.forEach((entry) => entry.dispose());
-      });
+      disposeObject(scene);
+      figureRef.current = null;
+      sceneRef.current = null;
       renderer.dispose();
       root.replaceChildren();
     };
+  }, []);
+
+  useEffect(() => {
+    const scene = sceneRef.current;
+    if (!scene) return;
+    if (figureRef.current) {
+      scene.remove(figureRef.current);
+      disposeObject(figureRef.current);
+    }
+    const figure = buildUniform(kind, colour, logo);
+    figure.position.y = -0.3;
+    figure.rotation.y = rotationRef.current.current;
+    scene.add(figure);
+    figureRef.current = figure;
+    scheduleRenderRef.current?.();
   }, [kind, colour, logo]);
 
   return <div ref={mount} className="webgl-uniform" aria-label="Interactive stylised student uniform preview. Drag to rotate." />;
