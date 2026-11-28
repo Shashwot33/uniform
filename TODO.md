@@ -1,0 +1,4 @@
+- [ ] Add interactive 3D uniform color, fabric texture, and logo placement customizer in Three.js
+- [ ] Build product catalog, size chart, and bulk order quote request form in Next.js
+- [ ] Optimize 3D GLTF/GLB model loading with Suspense, Draco compression, and responsive mobile controls
+- [ ] Ensure `npm run build` and `npm run lint` pass with zero TypeScript or Three.js runtime errors

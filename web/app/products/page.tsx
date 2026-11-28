@@ -1,2 +1,0 @@
-import { Footer } from "../../components/Footer"; import { Nav } from "../../components/Nav"; import { CatalogTree } from "../../components/CatalogTree"; import styles from "./products.module.css";
-export default function Products(){return <><Nav/><main className={styles.page}><section className={styles.hero}><p>UNIFORM WORLD · CATEGORIES</p><h1>Uniforms for<br/>every <em>role.</em></h1><span>Choose a category, then browse example institution programmes and starting prices.</span></section><CatalogTree/></main><Footer/></>}
