@@ -4,6 +4,17 @@ Next.js storefront and FastAPI service for schools, colleges and hospitals in Ne
 
 ## Local development
 
+Run the Next.js frontend by itself with Node.js 22 or newer.
+
+```sh
+npm ci --prefix web
+npm run dev
+```
+
+Open `http://localhost:3000`. In the uniform preview, use **Explode view** to separate the garment layers and drag or press the arrow keys to rotate them.
+
+To run the frontend with FastAPI and its supporting services:
+
 ```sh
 cp .env.example .env
 docker compose up --build

@@ -10,4 +10,6 @@ coverage/
 *.db
 *.tsbuildinfo
 minio-data/
+.venv/
 
+next-env.d.ts

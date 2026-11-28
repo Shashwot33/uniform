@@ -1,0 +1,8 @@
+:root {
+  --page: #1A1620;
+  --surface: #28242D;
+  --text: #B0A08F;
+  --muted: #8A7E74;
+  --accent: #927B73;
+  --line: color-mix(in srgb, var(--text) 14%, transparent);
+}

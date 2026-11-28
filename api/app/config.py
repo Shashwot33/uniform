@@ -13,10 +13,9 @@ class Settings(BaseSettings):
     s3_bucket: str = "tryon-private"
     tryon_provider: str = "mock"
     tryon_max_upload_mb: int = 8
-    web_origin: str = "http://localhost:5173"
+    web_origin: str = "http://localhost:3000"
 
 
 @lru_cache
 def get_settings() -> Settings:
     return Settings()
-

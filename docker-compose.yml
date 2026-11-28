@@ -1,8 +1,9 @@
 services:
   web:
     build: ./web
-    command: npm run dev -- --host 0.0.0.0
-    ports: ["5173:5173"]
+    command: npm run dev -- --hostname 0.0.0.0
+    environment: { API_URL: "http://api:8000" }
+    ports: ["3000:3000"]
     volumes: ["./web:/app", "/app/node_modules"]
     depends_on: [api]
   api:
@@ -40,4 +41,3 @@ services:
 volumes:
   postgres-data:
   minio-data:
-

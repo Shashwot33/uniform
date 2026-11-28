@@ -1,4 +1,0 @@
-"use client";
-import Link from "next/link";
-import { useCart } from "./CartProvider";
-export function Nav() { const { itemCount } = useCart(); return <header className="nav"><Link className="brand" href="/">Uniform<b>World</b></Link><nav className="links"><details className="category-menu"><summary>Categories</summary><div><Link href="/products#catalogue">School</Link><Link href="/products#catalogue">College</Link><Link href="/products#catalogue">Hospital</Link></div></details><Link href="/facility">Facility</Link><Link href="/process">Process</Link><Link href="/quote">Custom design</Link></nav><div className="nav-actions"><Link className="basket" href="/cart" aria-label={`Basket, ${itemCount} items`}>Basket <b>{itemCount}</b></Link><Link className="cta" href="/quote">Request quotation</Link></div></header>; }

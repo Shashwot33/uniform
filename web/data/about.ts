@@ -1,0 +1,40 @@
+export const aboutContent = {
+  eyebrow: 'About',
+  title: 'About [Brand]',
+  titleLines: ['About', '[Brand]'],
+  introduction:
+    '[Brand] makes uniforms for schools, colleges and hospitals in [City]. We have been doing this since [year]. We measure, cut, stitch, add your logo and deliver, so you deal with one team from enquiry to delivery.',
+  facts: [
+    { number: '[40]+', label: 'institutions served' },
+    { number: '[12,000]+', label: 'uniforms delivered' },
+  ],
+  partnersTitle: 'Who we work with',
+  partnersTitleLines: ['Who we work with'],
+  partnersEyebrow: '01 / Institutions',
+  processTitle: 'How an order moves from enquiry to delivery',
+  processTitleLines: ['How an order moves', 'from enquiry to delivery'],
+  processEyebrow: '02 / Process',
+  whatWeNeedTitle: 'What we need from you',
+  whatWeNeedTitleLines: ['What we need', 'from you'],
+  whatWeNeedEyebrow: '03 / Your part',
+  whatWeNeed: [
+    'Your colours or a sample cloth',
+    'The badge file',
+    'The item list',
+    'The number of students',
+    'The date you need the order',
+  ],
+  whatYouGetTitle: 'What you get',
+  whatYouGetTitleLines: ['What you get'],
+  whatYouGetEyebrow: '04 / Our part',
+  whatYouGet: [
+    'A sample set',
+    'A labelled order packed by class',
+    'An exchange for wrong sizes within [7] days',
+  ],
+  closing:
+    'Tell us the date you need the uniforms and we will work back from it.',
+  closingLines: ['Tell us the date you need', 'the uniforms and we will', 'work back from it.'],
+  contactLink: 'Talk to our team',
+  whatsappLink: 'Chat on WhatsApp',
+} as const;
