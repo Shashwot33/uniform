@@ -80,7 +80,7 @@ export default function PartnerMarquee({ logos }: { logos: Logo[] }) {
           </div>
         ))}
       </div>
-      <ul className="visually-hidden" aria-label="Institutions we have worked with">
+      <ul className="visually-hidden" aria-label="Fictional school crest examples">
         {logos.map((logo) => <li key={logo.name}>{logo.name}</li>)}
       </ul>
     </section>

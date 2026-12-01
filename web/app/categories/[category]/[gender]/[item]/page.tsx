@@ -2,6 +2,9 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import PieceActions from '../../../../components/PieceActions';
+import ProductPurchase from '../../../../components/ProductPurchase';
+import GarmentArt from '../../../../components/GarmentArt';
+import { garmentColor, getProduct } from '../../../../../data/shop';
 import Odometer from '../../../../components/Odometer';
 import ProductVisual from '../../../../components/ProductVisual';
 import PieceArtwork from '../../../../components/PieceArtwork';
@@ -58,6 +61,7 @@ export default async function CategoryItemPage({ params }: Props) {
   if (!piece) notFound();
 
   const categoryKey = category;
+  const product = getProduct([category,gender,item].join('/'))!;
   const categoryName = catalog[category].name;
   const pieces = catalog[category].genders[gender].pieces;
   const relatedPieces = pieces.filter((entry) => entry.slug !== piece.slug);
@@ -82,11 +86,11 @@ export default async function CategoryItemPage({ params }: Props) {
       </nav>
 
       <article className="piece-detail-grid">
-        <ProductVisual
+        {pieceArtwork.image ? <ProductVisual
           fallbackImage={pieceArtwork.fallbackImage}
           image={pieceArtwork.image}
           name={piece.name}
-        />
+        /> : <div className="shop-product-image shop-detail-art"><GarmentArt kind={product.garment} color={garmentColor(product)} label={piece.name} /></div>}
         <div className="piece-detail-copy">
           <p className="eyebrow">{categoryName} / {gender}</p>
           <h1 className="display-heading">{piece.name}</h1>
@@ -110,6 +114,8 @@ export default async function CategoryItemPage({ params }: Props) {
             <div><dt>Care</dt><dd>{piece.cloth.care}</dd></div>
           </dl>
 
+          <p>Availability · Made to order</p>
+          <ProductPurchase id={product.id} />
           <PieceActions
             category={categoryKey}
             gender={gender}

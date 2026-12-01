@@ -11,7 +11,14 @@ npm ci --prefix web
 npm run dev
 ```
 
-Open `http://localhost:3000`. In the uniform preview, use **Explode view** to separate the garment layers and drag or press the arrow keys to rotate them.
+Open `http://127.0.0.1:3000`. On the homepage, use **Explore more** to open the garment builder and shop. The AR room is a simulated fitting-room preview.
+
+## Local checkout
+
+- Cash-on-delivery orders are saved in the server's private `.uniform-orders` directory. Set `SHOP_ORDER_DIR` to a persistent private volume when deploying. Without email settings, enquiries are saved in its `enquiries` subdirectory.
+- eSewa uses the official test merchant and verifies transaction status against eSewa before marking payment complete.
+- Put `KHALTI_SANDBOX_SECRET` and `SHOP_ORIGIN` in `web/.env.local` to enable Khalti sandbox. Use the merchant key from the Khalti test dashboard. `SHOP_ORIGIN` is the storefront URL used for callbacks. Wallets use sandbox credentials and endpoints.
+- The school crests are fictional examples, and catalog pricing is sample pricing.
 
 To run the frontend with FastAPI and its supporting services:
 

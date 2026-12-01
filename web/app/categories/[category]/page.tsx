@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import CategoryScene from '../../components/CategoryScene';
+import UniformBuilder from '../../components/UniformBuilder';
+import ShopCatalog from '../../components/ShopCatalog';
 import GenderToggle from '../../components/GenderToggle';
 import { resolvePieceArtwork } from '../../lib/catalog-images';
 import { catalog, categorySlugs, type CatalogGender } from '../../../data/catalog';
@@ -40,12 +41,6 @@ export default async function CategoryPage({ params, searchParams }: Props) {
 
   const gender = getGender(query.g);
   const entry = catalog[category];
-  const pieces = await Promise.all(
-    entry.genders[gender].pieces.map(async (piece) => ({
-      ...piece,
-      ...await resolvePieceArtwork(category, gender, piece),
-    })),
-  );
 
   return (
     <div className="category-page">
@@ -64,7 +59,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
         </div>
       </header>
 
-      <CategoryScene category={category} gender={gender} pieces={pieces} key={gender} />
+      <div className="page-wrap shop-category-content"><UniformBuilder category={category} /><ShopCatalog category={category} key={gender} initialGender={gender} /></div>
 
       <nav className="category-scene-actions page-wrap" aria-label="Uniform enquiries">
         <Link className="button-line" href="/#estimator">Get a bulk estimate</Link>

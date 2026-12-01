@@ -65,7 +65,7 @@ export default function ContactPage() {
         </div>
       </section>
 
-      <section className="map-section" aria-labelledby="map-heading">
+      {mapUrl && <section className="map-section" aria-labelledby="map-heading">
         <div className="map-heading">
           <RevealHeading as="h2" lines={[contactContent.mapTitle]} className="section-heading" id="map-heading" />
           {mapUrl ? (
@@ -88,10 +88,10 @@ export default function ContactPage() {
               allowFullScreen
             />
           ) : (
-            <Placeholder label={`${contactContent.mapTitle} map placeholder`} />
+            null
           )}
         </div>
-      </section>
+      </section>}
     </div>
   );
 }

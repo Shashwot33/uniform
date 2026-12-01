@@ -24,16 +24,16 @@ describe('calculateEstimate', () => {
   describe('catalog-backed pricing', () => {
     const expectedPrices = {
       school: {
-        men: { blazer: 3200, shirt: 900, trousers: 1500 },
-        women: { blazer: 3000, shirt: 850, skirt: 1300 },
+        men: { blazer: 3200, shirt: 900, trousers: 1500, tie: 450, sweater: 1650, shoes: 1850 },
+        women: { blazer: 3000, shirt: 850, skirt: 1300, tie: 450, sweater: 1650, shoes: 1850, trousers: 1500 },
       },
       college: {
         men: { jacket: 2400, tshirt: 700, 'track-pants': 1400, sneakers: 1800 },
         women: { jacket: 2400, tshirt: 700, 'track-pants': 1400, sneakers: 1800 },
       },
       hospital: {
-        men: { 'lab-coat': 1700, shirt: 850, trousers: 1300 },
-        women: { 'lab-coat': 1700, shirt: 850, trousers: 1300 },
+        men: { 'lab-coat': 1700, shirt: 850, trousers: 1300, 'scrub-top': 1200, 'scrub-pants': 1450, shoes: 1650 },
+        women: { 'lab-coat': 1700, shirt: 850, trousers: 1300, 'scrub-top': 1200, 'scrub-pants': 1450, shoes: 1650 },
       },
     } as const;
 

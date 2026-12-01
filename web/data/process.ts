@@ -23,7 +23,7 @@ export const processSteps: ProcessStep[] = [
     short: 'We measure a sample group so the sizes match real students.',
     detail:
       'We send a size chart and measure a few students from each class. From that we work out how many pieces of each size to make.',
-    duration: '[2 to 3] days',
+    duration: '2–3 days',
     image: '/img/process/step-2.webp',
   },
   {
@@ -32,7 +32,7 @@ export const processSteps: ProcessStep[] = [
     short: 'You see the cloth and approve the colour.',
     detail:
       'We show swatches in your colours. You choose the fabric, and we match the badge colours in the piping, ties and embroidery thread.',
-    duration: '[2] days',
+    duration: '2 days',
     image: '/img/process/step-3.webp',
   },
   {
@@ -41,7 +41,7 @@ export const processSteps: ProcessStep[] = [
     short: 'We stitch one full set for you to check.',
     detail:
       'One complete set is stitched and fitted. You check the fit, the colour and the badge. We change anything that is not right before the full order starts.',
-    duration: '[5 to 7] days',
+    duration: '5–7 days',
     image: '/img/process/step-4.webp',
   },
   {
@@ -50,7 +50,7 @@ export const processSteps: ProcessStep[] = [
     short: 'Cutting, stitching, logo work and a check on every piece.',
     detail:
       'The full order is cut and stitched. Badges are embroidered. Every piece is checked and labelled with the class and size.',
-    duration: '[2 to 3] weeks',
+    duration: '2–3 weeks',
     image: '/img/process/step-5.webp',
   },
   {
@@ -58,8 +58,8 @@ export const processSteps: ProcessStep[] = [
     title: 'Delivery',
     short: 'Packed by class and delivered before term starts.',
     detail:
-      'Uniforms are packed class by class and delivered to your school. If a size is wrong we exchange it within [7] days.',
-    duration: '[1 to 2] days',
+      'Uniforms are packed class by class and delivered to your school. We agree any size exchange terms when the order is confirmed.',
+    duration: '1–2 days',
     image: '/img/process/step-6.webp',
   },
 ];

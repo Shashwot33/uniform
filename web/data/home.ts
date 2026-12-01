@@ -2,14 +2,14 @@ export const homeContent = {
   hero: {
     lines: ['Uniforms for schools,', 'colleges and hospitals.'],
     introduction:
-      'We cut, stitch and deliver complete uniform sets for [40]+ institutions across [region]. Sized class by class, finished with your logo.',
+      'Design coordinated uniform sets for schools, colleges and healthcare teams across Kathmandu Valley.',
     quoteLabel: 'Get a quote',
     estimatorLabel: 'Open the estimator',
   },
   partners: {
-    label: 'Worked with schools across [region]',
-    count: 40,
-    countLabel: 'institutions',
+    label: 'Sample school crests for Kathmandu Valley',
+    count: 4,
+    countLabel: 'fictional examples',
   },
   categories: {
     heading: 'Pick where it will be worn',

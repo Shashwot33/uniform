@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import Link from 'next/link';
 import { aboutContent } from '../../data/about';
 import { schoolLogos } from '../../data/logos';
@@ -31,6 +32,7 @@ export default async function AboutPage() {
       <section className="about-intro page-grid">
         <div className="about-intro-copy">
           <p className="eyebrow">{aboutContent.eyebrow}</p>
+          <Image src="/logos/uniform-world.svg" alt="Uniform World crest" width={68} height={68} />
           <RevealHeading as="h1" lines={aboutContent.titleLines} className="display-heading" />
           <p className="about-lede">{aboutContent.introduction}</p>
         </div>

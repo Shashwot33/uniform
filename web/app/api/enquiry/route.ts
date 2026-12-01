@@ -1,6 +1,10 @@
 import { Resend } from 'resend';
+import { randomUUID } from 'node:crypto';
+import { mkdir, writeFile } from 'node:fs/promises';
+import path from 'node:path';
 import { contactContent } from '../../../data/contact';
 import { isRecord, validateEnquiry } from '../../lib/enquiry';
+import { orderDirectory } from '../../lib/shop-orders';
 
 export const runtime = 'nodejs';
 
@@ -97,8 +101,14 @@ export async function POST(request: Request) {
   const apiKey = process.env.RESEND_API_KEY?.trim();
   const recipient = process.env.ENQUIRY_TO?.trim();
   if (!apiKey || !recipient) {
-    console.info('Enquiry received', enquiry);
-    return Response.json({ ok: true });
+    try {
+      const folder=path.join(orderDirectory(),'enquiries');
+      await mkdir(folder,{recursive:true,mode:0o700});
+      await writeFile(path.join(folder,randomUUID()+'.json'),JSON.stringify({receivedAt:new Date().toISOString(),...enquiry}),{flag:'wx',mode:0o600});
+      return Response.json({ ok: true });
+    } catch {
+      return Response.json({ ok:false,message:contactContent.genericError },{status:503});
+    }
   }
 
   const resend = new Resend(apiKey);

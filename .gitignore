@@ -13,3 +13,4 @@ minio-data/
 .venv/
 
 next-env.d.ts
+.uniform-orders/

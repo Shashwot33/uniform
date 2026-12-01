@@ -9,6 +9,7 @@ import CategoryRows from './components/CategoryRows';
 import HeroExplosion from './components/HeroExplosion';
 import HomeProcess from './components/HomeProcess';
 import PartnerMarquee from './components/PartnerMarquee';
+import UniformLookStudio from './components/UniformLookStudio';
 import { publicFileExists } from './lib/public-file';
 import { getWhatsAppHref } from './lib/site-links';
 
@@ -29,8 +30,7 @@ export default async function HomePage() {
       imageAvailable: await publicFileExists(step.image),
     }))),
   ]);
-  const whatsAppHref =
-    getWhatsAppHref() ?? `https://wa.me/?text=${encodeURIComponent(site.whatsappMessage)}`;
+  const whatsAppHref = getWhatsAppHref();
 
   return (
     <>
@@ -38,6 +38,7 @@ export default async function HomePage() {
       <div className="home-page-content">
         <PartnerMarquee logos={logos} />
         <CategoryRows categories={categories} />
+        <UniformLookStudio />
         <HomeProcess steps={steps} />
         <section className="home-estimator-section" id="estimator" aria-labelledby="estimator-heading">
           <div className="home-section-heading home-estimator-heading">
@@ -51,9 +52,9 @@ export default async function HomePage() {
           <p className="eyebrow">06 / Start a conversation</p>
           <h2>{homeContent.closing.heading}</h2>
           <div className="home-closing-actions">
-            <a className="button-line" href={whatsAppHref} target="_blank" rel="noreferrer">
+            {whatsAppHref && <a className="button-line" href={whatsAppHref} target="_blank" rel="noreferrer">
               {homeContent.closing.whatsapp}
-            </a>
+            </a>}
             <a className="text-link" href="/contact">{homeContent.closing.enquiry}</a>
           </div>
         </section>

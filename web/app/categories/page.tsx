@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import UniformBuilder from '../components/UniformBuilder';
+import ShopCatalog from '../components/ShopCatalog';
 import { categories } from '../../data/categories';
 import { catalog } from '../../data/catalog';
 
@@ -16,6 +18,7 @@ export default function CategoriesPage() {
         <h1 className="display-heading">Categories</h1>
         <p>Pick where the uniform will be worn.</p>
       </header>
+      <UniformBuilder />
       <div className="category-row-list categories-index-list">
         {categories.map((category) => {
           const count = catalog[category.slug].genders.men.pieces.length
@@ -41,6 +44,7 @@ export default function CategoriesPage() {
           );
         })}
       </div>
+      <ShopCatalog />
     </div>
   );
 }

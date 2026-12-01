@@ -1,15 +1,15 @@
 export const aboutContent = {
   eyebrow: 'About',
-  title: 'About [Brand]',
-  titleLines: ['About', '[Brand]'],
+  title: 'About Uniform World',
+  titleLines: ['About', 'Uniform World'],
   introduction:
-    '[Brand] makes uniforms for schools, colleges and hospitals in [City]. We have been doing this since [year]. We measure, cut, stitch, add your logo and deliver, so you deal with one team from enquiry to delivery.',
+    'Uniform World makes uniforms for schools, colleges and hospitals in Kathmandu Valley. We measure, cut, stitch, add your logo and deliver, so you deal with one team from enquiry to delivery.',
   facts: [
-    { number: '[40]+', label: 'institutions served' },
-    { number: '[12,000]+', label: 'uniforms delivered' },
+    { number: '3', label: 'uniform collections' },
+    { number: '6', label: 'steps from enquiry to delivery' },
   ],
-  partnersTitle: 'Who we work with',
-  partnersTitleLines: ['Who we work with'],
+  partnersTitle: 'Example institutions',
+  partnersTitleLines: ['Example institutions'],
   partnersEyebrow: '01 / Institutions',
   processTitle: 'How an order moves from enquiry to delivery',
   processTitleLines: ['How an order moves', 'from enquiry to delivery'],
@@ -30,7 +30,7 @@ export const aboutContent = {
   whatYouGet: [
     'A sample set',
     'A labelled order packed by class',
-    'An exchange for wrong sizes within [7] days',
+    'Size exchange details agreed with your order',
   ],
   closing:
     'Tell us the date you need the uniforms and we will work back from it.',

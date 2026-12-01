@@ -6,10 +6,12 @@ import { publicFileExists } from './lib/public-file';
 import SiteShell from './components/SiteShell';
 import './theme.generated.css';
 import './styles.css';
+import './shop.css';
 
 export const metadata: Metadata = {
   title: `${site.brand} | Uniforms`,
   description: site.description,
+  icons: { icon: '/logos/uniform-world.svg' },
 };
 
 const instrumentSerif = Instrument_Serif({

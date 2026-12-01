@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type FocusEvent } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
+import { useCart } from '../lib/cart-client';
 import { usePathname } from 'next/navigation';
 import gsap from 'gsap';
 import { categories } from '../../data/categories';
@@ -104,8 +106,10 @@ export default function Navbar() {
     }
   };
   const phoneHref = getPhoneHref();
+  const cartCount = useCart().reduce((sum, line) => sum + line.quantity, 0);
   const menuLinks = [
     { label: site.navigation.home, href: '/' },
+    { label: 'Explore categories', href: '/categories' },
     ...categories.map((category) => ({
       label: category.name,
       href: `/categories/${category.slug}`,
@@ -121,6 +125,7 @@ export default function Navbar() {
     >
       <div className="navbar-inner">
         <Link className="brand-wordmark nav-brand" href="/" aria-label={site.brand}>
+          <Image src="/logos/uniform-world.svg" alt="" width={34} height={34} />
           {site.brand}
         </Link>
 
@@ -183,7 +188,7 @@ export default function Navbar() {
         </nav>
 
         <div className="nav-actions">
-          <Link className="nav-contact-link" href="/contact">{site.navigation.quote}</Link>
+          <Link className="shop-nav-cart" href="/cart">Cart{cartCount ? ` (${cartCount})` : ''}</Link>
           <button
             className="mobile-menu-toggle"
             type="button"
@@ -204,13 +209,14 @@ export default function Navbar() {
       >
         <nav className="mobile-menu-links" aria-label={site.accessibility.mobileNavigation}>
           {menuLinks.map((link, index) => (
-            <Link
-              href={link.href}
-              key={link.href}
-              style={{ '--menu-index': index } as CSSProperties}
-            >
-              {link.label}
-            </Link>
+              <Link
+                href={link.href}
+                key={link.href}
+                style={{ '--menu-index': index } as CSSProperties}
+                onClick={() => setMenuOpen(false)}
+              >
+                {link.label}
+              </Link>
           ))}
         </nav>
         <div className="mobile-menu-bottom">

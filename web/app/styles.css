@@ -10,6 +10,7 @@
 
 html {
   min-width: 320px;
+  overflow-x: clip;
   scroll-behavior: auto;
   scroll-padding-top: 100px;
 }
@@ -1736,7 +1737,7 @@ ol {
 
 .home-partners {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 30px;
   padding-block: clamp(54px, 7vw, 92px);
   border-bottom: 1px solid var(--line);
@@ -1768,6 +1769,7 @@ ol {
 
 .home-logo-marquee {
   display: grid;
+  min-width: 0;
   gap: 18px;
   overflow: hidden;
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);

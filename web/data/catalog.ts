@@ -24,12 +24,12 @@ export type CatalogPiece = {
 };
 
 const placeholderCloth: ClothDetails = {
-  fabric: '[polyester viscose blend]',
-  weight: '[180 GSM]',
-  fit: '[regular]',
-  colours: '[navy with gold piping]',
-  care: '[machine wash cold, do not bleach]',
-  sizes: '[S to XXL]',
+  fabric: 'Confirmed with your order',
+  weight: 'Varies by fabric',
+  fit: 'Regular',
+  colours: 'Custom colours available',
+  care: 'Follow the garment care label',
+  sizes: 'XS to XXL',
 };
 
 function makePiece(
@@ -61,6 +61,9 @@ export const catalog = {
           makePiece('school', 'men', 'blazer', 'Blazer', 3200, "A smart school blazer, finished with your institution's colours and crest."),
           makePiece('school', 'men', 'shirt', 'Shirt', 900, 'A comfortable uniform shirt made for busy school days.'),
           makePiece('school', 'men', 'trousers', 'Trousers', 1500, 'Hard-wearing tailored trousers with a comfortable everyday fit.'),
+          makePiece('school', 'men', 'tie', 'Striped tie', 450, 'Made-to-order striped tie with configurable finish.'),
+          makePiece('school', 'men', 'sweater', 'V-neck sweater', 1650, 'Made-to-order v-neck sweater with configurable finish.'),
+          makePiece('school', 'men', 'shoes', 'School shoes', 1850, 'Made-to-order school shoes with configurable finish.'),
         ],
       },
       women: {
@@ -68,6 +71,10 @@ export const catalog = {
           makePiece('school', 'women', 'blazer', 'Blazer', 3000, "A smart school blazer, finished with your institution's colours and crest."),
           makePiece('school', 'women', 'shirt', 'Shirt', 850, 'A comfortable uniform shirt made for busy school days.'),
           makePiece('school', 'women', 'skirt', 'Skirt', 1300, 'A practical uniform skirt with a comfortable everyday fit.'),
+          makePiece('school', 'women', 'tie', 'Striped tie', 450, 'Made-to-order striped tie with configurable finish.'),
+          makePiece('school', 'women', 'sweater', 'V-neck sweater', 1650, 'Made-to-order v-neck sweater with configurable finish.'),
+          makePiece('school', 'women', 'shoes', 'School shoes', 1850, 'Made-to-order school shoes with configurable finish.'),
+          makePiece('school', 'women', 'trousers', 'School trousers', 1500, 'Made-to-order school trousers with configurable finish.'),
         ],
       },
     },
@@ -103,6 +110,9 @@ export const catalog = {
           makePiece('hospital', 'men', 'lab-coat', 'Lab coat', 1700, 'A clean, professional lab coat for clinical and classroom settings.'),
           makePiece('hospital', 'men', 'shirt', 'Shirt', 850, 'A comfortable work shirt made for long shifts and daily care.'),
           makePiece('hospital', 'men', 'trousers', 'Trousers', 1300, 'Practical uniform trousers made for comfort through every shift.'),
+          makePiece('hospital', 'men', 'scrub-top', 'V-neck scrub top', 1200, 'Made-to-order v-neck scrub top with configurable finish.'),
+          makePiece('hospital', 'men', 'scrub-pants', 'Scrub trousers', 1450, 'Made-to-order scrub trousers with configurable finish.'),
+          makePiece('hospital', 'men', 'shoes', 'Work shoes', 1650, 'Made-to-order work shoes with configurable finish.'),
         ],
       },
       women: {
@@ -110,6 +120,9 @@ export const catalog = {
           makePiece('hospital', 'women', 'lab-coat', 'Lab coat', 1700, 'A clean, professional lab coat for clinical and classroom settings.'),
           makePiece('hospital', 'women', 'shirt', 'Shirt', 850, 'A comfortable work shirt made for long shifts and daily care.'),
           makePiece('hospital', 'women', 'trousers', 'Trousers', 1300, 'Practical uniform trousers made for comfort through every shift.'),
+          makePiece('hospital', 'women', 'scrub-top', 'V-neck scrub top', 1200, 'Made-to-order v-neck scrub top with configurable finish.'),
+          makePiece('hospital', 'women', 'scrub-pants', 'Scrub trousers', 1450, 'Made-to-order scrub trousers with configurable finish.'),
+          makePiece('hospital', 'women', 'shoes', 'Work shoes', 1650, 'Made-to-order work shoes with configurable finish.'),
         ],
       },
     },

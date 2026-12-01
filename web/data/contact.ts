@@ -2,7 +2,7 @@ export const contactContent = {
   eyebrow: 'Contact',
   title: 'Contact us',
   titleLines: ['Contact us'],
-  introduction: 'Visit us or send an enquiry. We reply within [1 working day].',
+  introduction: 'Send an enquiry about sizes, custom colours or an institutional order.',
   formTitle: 'Send an enquiry',
   formTitleLines: ['Send an enquiry'],
   addressLabel: 'Address',
@@ -38,7 +38,7 @@ export const contactContent = {
   submit: 'Send enquiry',
   submitting: 'Sending enquiry',
   success:
-    'Thanks. We will call you on the number you gave within [1 working day].',
+    'Thanks. Your enquiry has been received.',
   genericError: 'We could not send your enquiry. Please try again.',
   errors: {
     name: 'Enter your name.',
