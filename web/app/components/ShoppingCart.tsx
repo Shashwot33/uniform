@@ -6,6 +6,7 @@ import { getProduct, money } from '../../data/shop';
 import { lineKey, maxQuantity, subtotal } from '../lib/cart';
 import { updateCart, useCart } from '../lib/cart-client';
 import GarmentArt from './GarmentArt';
+import CatalogPhoto, { hasCatalogPhoto } from './CatalogPhoto';
 
 type CheckoutResult = { id?:string; error?:string; redirect?:string; form?:{ action:string; fields:Record<string,string> }};
 export default function ShoppingCart({ checkout = false, khalti = false }: { checkout?:boolean; khalti?:boolean }) {
@@ -50,7 +51,7 @@ export default function ShoppingCart({ checkout = false, khalti = false }: { che
           const item=getProduct(line.id)!;
           const key=lineKey(line);
           return <article className="cart-item" key={key}>
-            <div className="cart-art"><GarmentArt kind={item.garment} color={line.color}/></div>
+            <div className="cart-art">{hasCatalogPhoto(item) ? <CatalogPhoto item={item} sizes="76px"/> : <GarmentArt kind={item.garment} color={line.color}/>}</div>
             <div><Link href={`/categories/${item.id}`}><strong>{item.name}</strong></Link><small>{item.category} · Size {line.size} · {line.color}{line.crest?' · With crest':''}</small><small>Made to order · {money(item.price)} each</small>
               <div className="shop-actions"><label>Qty <input aria-label={`Quantity for ${item.name}`} type="number" min="1" max={maxQuantity} value={line.quantity}
                 onChange={event=>{const count=event.target.valueAsNumber;if(Number.isInteger(count)&&count>=1&&count<=maxQuantity) updateCart(lines.map(entry=>lineKey(entry)===key?{...entry,quantity:count}:entry));}} /></label>

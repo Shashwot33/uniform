@@ -1,0 +1,55 @@
+.home-hero {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  min-height: min(820px, 94svh);
+  align-items: center;
+  overflow: clip;
+  background: var(--page);
+  view-timeline-name: --atelier-hero;
+}
+.hero-scene, .hero-shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.hero-scene { z-index: -2; }
+.hero-scene img { object-fit: cover; object-position: 68% center; }
+.hero-shade {
+  z-index: -1;
+  background:
+    linear-gradient(90deg, var(--page), color-mix(in srgb, var(--page) 92%, transparent) 21%, color-mix(in srgb, var(--page) 70%, transparent) 43%, transparent 67%),
+    linear-gradient(0deg, var(--page), transparent 18%);
+}
+.home-hero .hero-copy {
+  width: min(100%, var(--content-width));
+  padding-block: clamp(118px, 15vh, 155px) 88px;
+}
+.home-hero .home-hero-heading { max-width: 12ch; }
+.home-hero-heading em { color: var(--accent); }
+.home-hero .home-hero-introduction { max-width: 37ch; }
+.home-hero .shop-primary { border-radius: 4px; padding-inline: 21px; }
+@media (prefers-reduced-motion: no-preference) {
+  .hero-copy > * { animation: atelier-intro .78s cubic-bezier(.22,1,.36,1) both; }
+  .hero-copy > :nth-child(2) { animation-delay: .075s; }
+  .hero-copy > :nth-child(3) { animation-delay: .14s; }
+  .hero-copy > :nth-child(4) { animation-delay: .2s; }
+}
+@keyframes atelier-intro { from { opacity: 0; transform: translateY(15px); } }
+@supports (animation-timeline: view()) {
+  @media (min-width: 701px) and (prefers-reduced-motion: no-preference) {
+    .hero-scene { animation: atelier-parallax linear both; animation-timeline: --atelier-hero; animation-range: exit; }
+  }
+}
+@keyframes atelier-parallax {
+  from { transform: translateY(0) scale(1); }
+  to { transform: translateY(12%) scale(1.055); }
+}
+@media (max-width: 700px) {
+  .home-hero { min-height: 0; grid-template-rows: clamp(250px, 74vw, 420px) auto; }
+  .hero-scene, .hero-shade { inset: 0 0 auto; height: calc(clamp(250px, 74vw, 420px) + 24px); }
+  .hero-scene img { object-position: 81% center; }
+  .hero-shade { background: linear-gradient(0deg, var(--page), transparent 38%), linear-gradient(180deg, #f5f1e8a8, transparent 29%); }
+  .home-hero .hero-copy { grid-row: 2; padding-block: 0 48px; }
+  .home-hero .home-hero-heading { font-size: clamp(3rem, 11vw, 4.7rem); }
+}

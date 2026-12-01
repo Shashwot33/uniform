@@ -1,17 +1,16 @@
 import type { Metadata } from 'next';
 import { homeContent } from '../data/home';
-import { categories } from '../data/categories';
 import { processSteps } from '../data/process';
 import { schoolLogos } from '../data/logos';
 import { site } from '../data/site';
 import BulkEstimator from './components/BulkEstimator';
-import CategoryRows from './components/CategoryRows';
-import HeroExplosion from './components/HeroExplosion';
+import HomeHero from './components/HomeHero';
 import HomeProcess from './components/HomeProcess';
 import PartnerMarquee from './components/PartnerMarquee';
 import UniformLookStudio from './components/UniformLookStudio';
 import { publicFileExists } from './lib/public-file';
 import { getWhatsAppHref } from './lib/site-links';
+import './home-editorial.css';
 
 export const metadata: Metadata = {
   title: `${site.brand} | Uniform makers`,
@@ -19,8 +18,7 @@ export const metadata: Metadata = {
 };
 
 export default async function HomePage() {
-  const [heroImageAvailable, logos, steps] = await Promise.all([
-    publicFileExists('/img/assembled.png'),
+  const [logos, steps] = await Promise.all([
     Promise.all(schoolLogos.map(async (logo) => ({
       ...logo,
       available: await publicFileExists(logo.file),
@@ -34,10 +32,9 @@ export default async function HomePage() {
 
   return (
     <>
-      <HeroExplosion imageAvailable={heroImageAvailable} />
+      <HomeHero />
       <div className="home-page-content">
         <PartnerMarquee logos={logos} />
-        <CategoryRows categories={categories} />
         <UniformLookStudio />
         <HomeProcess steps={steps} />
         <section className="home-estimator-section" id="estimator" aria-labelledby="estimator-heading">

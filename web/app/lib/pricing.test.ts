@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { catalog } from '../../data/catalog';
+import { suppliedPieces } from '../../data/supplied-pieces';
 import { calculateEstimate, getCatalogItems, type EstimateSelection } from './pricing';
 
 const selection: EstimateSelection = {
@@ -16,16 +17,16 @@ describe('calculateEstimate', () => {
   it('calculates the selected garments and leaves orders below 25 sets undiscounted', () => {
     const result = calculateEstimate(selection);
 
-    expect(result.garmentSubtotal).toBe(112000);
+    expect(result.garmentSubtotal).toBe(107000);
     expect(result.discountPercent).toBe(0);
-    expect(result.total).toBe(112000);
+    expect(result.total).toBe(107000);
   });
 
   describe('catalog-backed pricing', () => {
     const expectedPrices = {
       school: {
-        men: { blazer: 3200, shirt: 900, trousers: 1500, tie: 450, sweater: 1650, shoes: 1850 },
-        women: { blazer: 3000, shirt: 850, skirt: 1300, tie: 450, sweater: 1650, shoes: 1850, trousers: 1500 },
+        men: { blazer: 2850, shirt: 1150, trousers: 1350, 'navy-trousers': 1550, tie: 450, sweater: 1650, shoes: 2200 },
+        women: { blazer: 2850, shirt: 1150, skirt: 1300, tie: 450, sweater: 1650, shoes: 2200, trousers: 1350, 'navy-trousers': 1550 },
       },
       college: {
         men: { jacket: 2400, tshirt: 700, 'track-pants': 1400, sneakers: 1800 },
@@ -42,14 +43,17 @@ describe('calculateEstimate', () => {
         for (const gender of ['men', 'women'] as const) {
           const prices = expectedPrices[category][gender];
           expect(getCatalogItems(category, gender))
-            .toEqual(Object.entries(prices).map(([item, price]) => ({ item, price })));
+            .toEqual([
+              ...Object.entries(prices).map(([item, price]) => ({ item, price })),
+              ...(category === 'school' ? [] : suppliedPieces[category][gender].map(([item,,price]) => ({ item, price }))),
+            ]);
         }
       }
     });
 
     it('calculates bulk piece prices at nine percent off, rounded to the nearest ten', () => {
-      expect(catalog.school.genders.men.pieces.find(({ slug }) => slug === 'shirt')?.bulkPrice).toBe(820);
-      expect(catalog.school.genders.women.pieces.find(({ slug }) => slug === 'shirt')?.bulkPrice).toBe(770);
+      expect(catalog.school.genders.men.pieces.find(({ slug }) => slug === 'shirt')?.bulkPrice).toBe(1050);
+      expect(catalog.school.genders.women.pieces.find(({ slug }) => slug === 'shirt')?.bulkPrice).toBe(1050);
       expect(catalog.college.genders.men.pieces.find(({ slug }) => slug === 'jacket')?.bulkPrice).toBe(2180);
     });
   });
@@ -63,14 +67,14 @@ describe('calculateEstimate', () => {
       rush: true,
     });
 
-    expect(result.garmentSubtotal).toBe(140000);
-    expect(result.fabricAdjustment).toBe(21000);
+    expect(result.garmentSubtotal).toBe(133750);
+    expect(result.fabricAdjustment).toBe(20063);
     expect(result.logoCost).toBe(4500);
     expect(result.discountPercent).toBe(3);
-    expect(result.bulkDiscount).toBe(4200);
-    expect(result.rushCost).toBe(16130);
-    expect(result.total).toBe(177430);
-    expect(result.savings).toBe(4620);
+    expect(result.bulkDiscount).toBe(4013);
+    expect(result.rushCost).toBe(15430);
+    expect(result.total).toBe(169730);
+    expect(result.savings).toBe(4414);
   });
 
   it('reports the next tier and caps progress at the best tier', () => {

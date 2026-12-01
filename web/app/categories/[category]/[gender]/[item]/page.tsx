@@ -3,6 +3,8 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import PieceActions from '../../../../components/PieceActions';
 import ProductPurchase from '../../../../components/ProductPurchase';
+import CompleteUniform from '../../../../components/CompleteUniform';
+import { completeUniform } from '../../../../../data/uniform-sets';
 import GarmentArt from '../../../../components/GarmentArt';
 import { garmentColor, getProduct } from '../../../../../data/shop';
 import Odometer from '../../../../components/Odometer';
@@ -85,6 +87,7 @@ export default async function CategoryItemPage({ params }: Props) {
         <span aria-current="page">{piece.name}</span>
       </nav>
 
+      <div className="piece-with-set">
       <article className="piece-detail-grid">
         {pieceArtwork.image ? <ProductVisual
           fallbackImage={pieceArtwork.fallbackImage}
@@ -125,6 +128,8 @@ export default async function CategoryItemPage({ params }: Props) {
           />
         </div>
       </article>
+      <CompleteUniform key={product.id} pieces={completeUniform(product)} />
+      </div>
 
       {relatedPieces.length > 0 && (
         <section className="other-pieces-section" aria-labelledby="other-pieces-heading">

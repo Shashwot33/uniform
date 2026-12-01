@@ -1,0 +1,2141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Uniform World — Build Your Look</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;0,6..96,600;1,6..96,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --page: #111215;
+  --panel: #181a1f;
+  --tile: #21242b;
+  --tile-hover: #282c35;
+  --ink: #f4f2ed;
+  --ink-2: #a8a49c;
+  --mute: #6e6b64;
+  --line: #2a2d36;
+  --gold: #dfc07f;
+  --gold-dim: rgba(223, 192, 127, 0.14);
+  --shadow: 0 2px 4px rgba(0,0,0,.25), 0 18px 42px -18px rgba(0,0,0,.75);
+  --ry: 0deg;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  height: 100%;
+  background: radial-gradient(circle at 50% 42%, #1b1d23 0%, var(--page) 78%);
+  color: var(--ink);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: clamp(11px, .86vw, 13px);
+  line-height: 1.4;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+button { font: inherit; color: inherit; background: none; border: none; cursor: pointer; }
+
+/* 3-Column App Shell */
+#app {
+  height: 100vh;
+  display: grid;
+  grid-template-columns: minmax(0, 357fr) minmax(0, 500fr) minmax(0, 292fr);
+  padding: 0 7.3vw;
+  gap: 1vw;
+}
+
+.panel {
+  background: var(--panel);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+  border: 1px solid var(--line);
+}
+
+/* LEFT COLUMN */
+#leftCol {
+  display: flex;
+  flex-direction: column;
+  padding: 2.6vh 0 3.4vh;
+  height: 100vh;
+}
+
+.brand-bar {
+  height: 6vh;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 4px;
+  flex-shrink: 0;
+}
+
+.brand-logo {
+  font-family: 'Bodoni Moda', serif;
+  font-weight: 500;
+  font-size: clamp(20px, 2.05vw, 31px);
+  letter-spacing: .035em;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.brand-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 10px rgba(223,192,127,.6);
+}
+
+.menu-btn {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  color: var(--ink-2);
+  transition: background .2s, color .2s;
+}
+.menu-btn:hover { background: var(--tile); color: var(--ink); }
+
+#shopPanel {
+  margin-top: 1.6vh;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* Search Pill */
+.search-wrap {
+  margin: 2vh 1.1vw 0;
+  height: clamp(34px, 4.6vh, 44px);
+  border-radius: 22px;
+  background: var(--tile);
+  border: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  padding: 0 14px;
+  gap: 9px;
+  flex-shrink: 0;
+  transition: border-color .25s;
+}
+.search-wrap:focus-within { border-color: var(--gold); }
+.search-wrap input {
+  border: none;
+  outline: none;
+  background: transparent;
+  width: 100%;
+  font: inherit;
+  color: var(--ink);
+}
+.search-wrap input::placeholder { color: var(--mute); }
+
+/* Audience / Uniform Category Switcher (Replaces Shop by Store cleanly) */
+.audience-bar {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin: 1.4vh 1.1vw 0;
+  flex-shrink: 0;
+}
+.aud-btn {
+  padding: 6px 4px;
+  border-radius: 8px;
+  background: var(--tile);
+  border: 1px solid transparent;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--ink-2);
+  transition: all .22s ease;
+  text-align: center;
+  white-space: nowrap;
+}
+.aud-btn:hover { background: var(--tile-hover); color: var(--ink); }
+.aud-btn.active {
+  background: var(--gold-dim);
+  border-color: var(--gold);
+  color: var(--gold);
+  font-weight: 600;
+}
+
+/* Part Filter Tabs */
+.cat-tabs {
+  position: relative;
+  display: flex;
+  gap: clamp(12px, 1.65vw, 24px);
+  padding: 1.4vh 1.1vw .9vh;
+  border-bottom: 1px solid var(--line);
+  overflow-x: auto;
+  scrollbar-width: none;
+  flex-shrink: 0;
+}
+.cat-tabs::-webkit-scrollbar { display: none; }
+
+.cat-tab {
+  color: var(--ink-2);
+  white-space: nowrap;
+  padding-bottom: 4px;
+  transition: color .25s;
+}
+.cat-tab.active {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+#tabIndicator {
+  position: absolute;
+  bottom: 0;
+  height: 2px;
+  background: var(--gold);
+  transition: left .4s cubic-bezier(.6,0,.2,1), width .4s cubic-bezier(.6,0,.2,1);
+}
+
+/* Scroll Area */
+.shop-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1.6vh 1.1vw 2vh;
+  scrollbar-width: none;
+}
+.shop-scroll::-webkit-scrollbar { display: none; }
+
+.sec-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.3vh;
+}
+.sec-title {
+  font-weight: 600;
+  font-size: 12.5px;
+  color: var(--ink);
+  letter-spacing: .01em;
+}
+.sec-count {
+  color: var(--mute);
+  font-size: 11px;
+}
+
+/* Product Grid */
+.prod-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 2vh 1.1vw;
+}
+
+.prod-card {
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
+  animation: cardEnter .38s cubic-bezier(.22,1,.36,1) backwards;
+}
+@keyframes cardEnter {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.thumb-box {
+  position: relative;
+  aspect-ratio: 523/400;
+  border-radius: 8px;
+  background: var(--tile);
+  border: 1.5px solid transparent;
+  overflow: hidden;
+  transition: border-color .22s, transform .22s;
+}
+.prod-card:hover .thumb-box { border-color: #464b57; }
+.prod-card.wearing .thumb-box { border-color: var(--gold); }
+
+.thumb-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.heart-btn {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: rgba(17, 18, 21, 0.72);
+  backdrop-filter: blur(6px);
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+  transition: transform .25s cubic-bezier(.34,1.56,.64,1), background .2s;
+  z-index: 2;
+}
+.heart-btn:hover { transform: scale(1.12); }
+.heart-btn.saved { background: var(--gold); color: #111215; transform: scale(1.06); }
+
+.wearing-tag {
+  position: absolute;
+  bottom: 7px;
+  left: 7px;
+  background: var(--gold);
+  color: #111215;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: .08em;
+  padding: 2px 7px;
+  border-radius: 4px;
+  transform: translateY(14px);
+  opacity: 0;
+  transition: all .28s cubic-bezier(.34,1.56,.64,1);
+}
+.prod-card.wearing .wearing-tag {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+.tryon-chip {
+  position: absolute;
+  bottom: 7px;
+  right: 7px;
+  background: rgba(244, 242, 237, 0.94);
+  color: #111215;
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 10px;
+  opacity: 0;
+  transition: opacity .2s;
+}
+.prod-card:hover .tryon-chip { opacity: 1; }
+.prod-card.wearing .tryon-chip { opacity: 0; }
+
+.prod-meta { margin-top: 6px; }
+.prod-code {
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+.prod-name {
+  color: var(--ink-2);
+  font-size: 11.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.prod-price {
+  font-weight: 500;
+  color: var(--ink);
+  font-size: 12px;
+}
+
+/* Bottom Tab Bar */
+.tab-bar {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  border-top: 1px solid var(--line);
+  padding: .9vh 4px;
+  background: rgba(20, 22, 27, 0.9);
+  flex-shrink: 0;
+}
+.nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  color: var(--mute);
+  font-size: 10px;
+  transition: color .2s;
+}
+.nav-item:hover, .nav-item.active { color: var(--gold); }
+
+/* CENTER STAGE */
+#stage {
+  position: relative;
+  height: 100vh;
+  overflow: hidden;
+  user-select: none;
+}
+
+/* AR Room Overlay */
+#arRoom {
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  top: 2.6vh;
+  bottom: 3.4vh;
+  border-radius: 16px;
+  overflow: hidden;
+  opacity: 0;
+  transform: scale(0.96);
+  pointer-events: none;
+  transition: opacity .45s ease, transform .45s ease;
+  border: 1px solid rgba(223, 192, 127, 0.25);
+  background: linear-gradient(180deg, #232730 0%, #17191f 68%, #2a241e 68.5%, #1d1915 100%);
+}
+#arRoom.active { opacity: 1; transform: scale(1); }
+
+.ar-mirror {
+  position: absolute;
+  left: 50%;
+  top: 8%;
+  transform: translateX(-50%);
+  width: 44%;
+  height: 62%;
+  border-radius: 140px 140px 6px 6px;
+  border: 2px solid rgba(223,192,127,.35);
+  background: radial-gradient(circle at 50% 30%, rgba(255,255,255,.08), rgba(0,0,0,.25));
+}
+.ar-bracket {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  border-color: rgba(255,255,255,.75);
+  border-style: solid;
+}
+.ar-tl { top: 18px; left: 18px; border-width: 2px 0 0 2px; }
+.ar-tr { top: 18px; right: 18px; border-width: 2px 2px 0 0; }
+.ar-bl { bottom: 18px; left: 18px; border-width: 0 0 2px 2px; }
+.ar-br { bottom: 18px; right: 18px; border-width: 0 2px 2px 0; }
+
+#arScan {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #fff, transparent);
+  box-shadow: 0 0 14px #fff;
+  opacity: 0;
+}
+#arRoom.active #arScan {
+  animation: arScanOnce 1.2s ease-in-out forwards;
+}
+@keyframes arScanOnce {
+  0% { top: 4%; opacity: 0; }
+  20% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { top: 96%; opacity: 0; }
+}
+
+.ar-pill {
+  position: absolute;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(17,18,21,.82);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--line);
+  padding: 5px 14px;
+  border-radius: 20px;
+  font-size: 11px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--ink);
+}
+.ar-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ff4d4f;
+  animation: pulseDot 1.3s infinite;
+}
+@keyframes pulseDot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: .4; transform: scale(.8); }
+}
+
+/* 3D / AR Toggle */
+.mode-toggle {
+  position: absolute;
+  left: 72%;
+  top: 4vh;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 3px;
+  display: flex;
+  z-index: 12;
+  box-shadow: var(--shadow);
+}
+.mode-ind {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: calc(50% - 3px);
+  height: calc(100% - 6px);
+  background: var(--gold);
+  border-radius: 16px;
+  transition: transform .32s cubic-bezier(.6,0,.2,1);
+}
+.mode-toggle.ar .mode-ind { transform: translateX(100%); }
+.mode-btn {
+  position: relative;
+  z-index: 1;
+  padding: 4px 12px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-2);
+  transition: color .25s;
+}
+.mode-btn.active { color: #111215; }
+
+/* Model Figure & Turntable */
+#figure {
+  position: absolute;
+  left: 45%;
+  top: 3.6vh;
+  height: 85.5vh;
+  aspect-ratio: 1360/2048;
+  transform: translateX(-50%);
+  z-index: 4;
+}
+
+#body {
+  width: 100%;
+  height: 100%;
+  perspective: 1600px;
+  cursor: grab;
+  touch-action: pan-y;
+}
+#body:active { cursor: grabbing; }
+
+#spin {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform: rotateY(var(--ry));
+  transform-origin: 50% 100%;
+}
+
+#spin canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+#sweepGlint {
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  top: 0%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--gold), #fff, var(--gold), transparent);
+  box-shadow: 0 0 14px var(--gold), 0 0 6px #fff;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 8;
+}
+
+/* Turntable Platform */
+#tt {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 112%;
+  height: calc(85.5vh * (1360 / 2048) * 1.12 / 3.3);
+  top: calc(98.6% - 0.40 * (85.5vh * (1360 / 2048) * 1.12 / 3.3));
+  z-index: 2;
+  pointer-events: auto;
+}
+.tt-side {
+  position: absolute;
+  inset: 16% 0 0 0;
+  border-radius: 50%;
+  background: linear-gradient(#262932, #17191f);
+  border: 1px solid rgba(255,255,255,.06);
+}
+.tt-top {
+  position: absolute;
+  inset: 0 0 16% 0;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 38%, #2f333e, #22252d 62%, #191b21);
+  border: 1px solid rgba(223,192,127,.22);
+  box-shadow: inset 0 2px 12px rgba(255,255,255,.06);
+}
+.tt-ring {
+  position: absolute;
+  inset: 6% 6% 20% 6%;
+  width: 88%;
+  height: 74%;
+  pointer-events: none;
+}
+.tt-label {
+  position: absolute;
+  bottom: -18px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 11px;
+  color: var(--ink-2);
+  letter-spacing: .12em;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.tt-arrow { display: inline-block; transition: transform .25s ease; color: var(--gold); }
+#tt:hover .tt-arrow.l { transform: translateX(-4px); }
+#tt:hover .tt-arrow.r { transform: translateX(4px); }
+
+#floorShadow {
+  position: absolute;
+  top: 96.6%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 46%;
+  height: 22px;
+  border-radius: 50%;
+  background: radial-gradient(rgba(0,0,0,.65), transparent 72%);
+  filter: blur(3px);
+  z-index: 3;
+  pointer-events: none;
+}
+
+/* Floating Left Icon Rail */
+.icon-rail {
+  position: absolute;
+  left: 8.4%;
+  top: 8.6vh;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(6px, 1.2vh, 10px);
+  z-index: 12;
+}
+.rail-btn {
+  position: relative;
+  width: clamp(32px, 5.2vh, 40px);
+  height: clamp(32px, 5.2vh, 40px);
+  border-radius: 50%;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+  transition: transform .2s, background .2s, color .2s, border-color .2s;
+}
+.rail-btn:hover:not(:disabled) {
+  transform: scale(1.08);
+  border-color: var(--gold);
+}
+.rail-btn.active {
+  background: var(--gold);
+  color: #111215;
+  border-color: var(--gold);
+}
+.rail-btn:disabled { opacity: .4; cursor: default; }
+
+.rail-tip {
+  position: absolute;
+  left: calc(100% + 10px);
+  top: 50%;
+  transform: translateY(-50%) translateX(-4px);
+  background: #23262f;
+  border: 1px solid var(--line);
+  color: var(--ink);
+  font-size: 11px;
+  padding: 4px 10px;
+  border-radius: 14px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .2s, transform .2s;
+  box-shadow: 0 6px 18px rgba(0,0,0,.45);
+}
+.rail-btn:hover .rail-tip {
+  opacity: 1;
+  transform: translateY(-50%) translateX(0);
+}
+
+/* Floating Worn Strip */
+.worn-strip {
+  position: absolute;
+  left: 75.4%;
+  top: 10.8vh;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  box-shadow: var(--shadow);
+  z-index: 12;
+}
+.strip-slot {
+  width: clamp(36px, 4vw, 54px);
+  aspect-ratio: 523/537;
+  border-radius: 6px;
+  background: var(--tile);
+  border: 1.5px solid transparent;
+  overflow: hidden;
+  cursor: pointer;
+  transition: border-color .2s, transform .2s;
+}
+.strip-slot:hover, .strip-slot.hl { border-color: var(--gold); }
+.strip-slot.pop { animation: stripPop .42s cubic-bezier(.34,1.56,.64,1); }
+@keyframes stripPop {
+  0% { transform: scale(.6); }
+  100% { transform: scale(1); }
+}
+
+/* RIGHT COLUMN */
+#rightCol {
+  display: flex;
+  flex-direction: column;
+  padding: 8.6vh 0 3.4vh;
+  gap: 1.4vh;
+  height: 100vh;
+}
+
+#lookPanel {
+  flex: 1;
+  min-height: 0;
+  padding: 1.8vh 1.2vw;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.look-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding-bottom: 1vh;
+  border-bottom: 1px solid var(--line);
+}
+.look-title {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .2em;
+  color: var(--ink-2);
+}
+.look-total {
+  font-weight: 600;
+  font-size: clamp(14px, 1.15vw, 17px);
+  color: var(--gold);
+}
+
+.look-rows {
+  display: flex;
+  flex-direction: column;
+  gap: .9vh;
+  margin: .8vh 0;
+}
+.look-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px;
+  border-radius: 9px;
+  cursor: pointer;
+  transition: background .2s;
+}
+.look-row:hover { background: var(--tile); }
+
+.look-thumb {
+  height: min(7.6vh, 62px);
+  aspect-ratio: 523/450;
+  border-radius: 8px;
+  background: var(--tile);
+  overflow: hidden;
+  flex-shrink: 0;
+  border: 1px solid var(--line);
+}
+.look-thumb.swapIn {
+  animation: swapIn .55s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes swapIn {
+  0% { transform: scale(.6) rotate(-8deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+
+.look-info { flex: 1; min-width: 0; }
+.look-store {
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+.look-name {
+  font-size: 12px;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.look-price {
+  font-size: 11px;
+  color: var(--ink-2);
+}
+.look-chev {
+  color: var(--mute);
+  font-size: 15px;
+  transition: transform .2s, color .2s;
+}
+.look-row:hover .look-chev { transform: translateX(2px); color: var(--gold); }
+
+/* Style & Fit Checks */
+.fit-box {
+  border-top: 1px solid var(--line);
+  padding-top: 1vh;
+}
+.fit-head {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .16em;
+  color: var(--mute);
+  margin-bottom: .7vh;
+}
+.fit-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 3px 0;
+  font-size: 11.5px;
+  color: var(--ink-2);
+}
+.fit-check {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  border: 1.5px solid var(--mute);
+  display: grid;
+  place-items: center;
+  transition: background .3s, border-color .3s;
+  flex-shrink: 0;
+}
+.fit-check.ok {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: #111215;
+}
+.fit-pct {
+  margin-left: auto;
+  font-weight: 600;
+  color: var(--ink);
+}
+.fit-bubble {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  right: 0;
+  background: #252832;
+  border: 1px solid var(--gold);
+  color: var(--ink);
+  font-size: 10.5px;
+  padding: 5px 9px;
+  border-radius: 8px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .2s;
+  z-index: 20;
+}
+.fit-row:hover .fit-bubble { opacity: 1; }
+
+/* Shop the Look CTA */
+.shop-cta {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  height: clamp(36px, 5.2vh, 44px);
+  border-radius: 9px;
+  background: var(--gold);
+  color: #111215;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 1vh;
+  transition: transform .18s, filter .2s;
+}
+.shop-cta:hover { filter: brightness(1.06); }
+.shop-cta:active { transform: scale(.985); }
+.shop-cta::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.55), transparent);
+  transform: skewX(-20deg);
+}
+.shop-cta.sheen::after { animation: ctaSheen .65s ease; }
+@keyframes ctaSheen { to { left: 150%; } }
+
+.bag-badge {
+  background: #111215;
+  color: var(--gold);
+  font-size: 10px;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 10px;
+  display: none;
+}
+.bag-badge.show { display: inline-block; }
+
+/* Recommended Card */
+#recPanel {
+  padding: 1.4vh 1.2vw;
+  flex-shrink: 0;
+}
+.rec-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 1vh;
+}
+.rec-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.rec-card {
+  cursor: pointer;
+  transition: transform .2s;
+}
+.rec-card:hover { transform: translateY(-2px); }
+.rec-thumb {
+  aspect-ratio: 523/450;
+  border-radius: 7px;
+  background: var(--tile);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  margin-bottom: 4px;
+}
+.rec-name {
+  font-size: 10.5px;
+  color: var(--ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rec-price {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* Toast */
+#toast {
+  position: fixed;
+  top: 18px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-24px);
+  background: #23262f;
+  border: 1px solid var(--gold);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 500;
+  padding: 7px 16px;
+  border-radius: 20px;
+  box-shadow: 0 10px 28px rgba(0,0,0,.55);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 100;
+  transition: opacity .28s, transform .35s cubic-bezier(.34,1.56,.64,1);
+}
+#toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* Flying Clone */
+.fly-clone {
+  position: fixed;
+  z-index: 90;
+  pointer-events: none;
+  border-radius: 8px;
+  overflow: hidden;
+  transition: all .52s cubic-bezier(.22,1,.36,1);
+  box-shadow: 0 8px 20px rgba(0,0,0,.5);
+}
+
+/* Bag / Quote Drawer Modal */
+#bagModal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.65);
+  backdrop-filter: blur(4px);
+  display: none;
+  place-items: center;
+  z-index: 110;
+}
+#bagModal.open { display: grid; }
+.bag-sheet {
+  width: min(440px, 92vw);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 22px;
+  box-shadow: var(--shadow);
+}
+.bag-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 12px;
+}
+
+/* Responsive */
+@media (max-width: 1100px) {
+  #app { padding: 0 3vw; }
+}
+@media (max-width: 860px) {
+  html, body { overflow: auto; height: auto; }
+  #app {
+    height: auto;
+    grid-template-columns: 1fr;
+    padding: 16px;
+    gap: 16px;
+  }
+  #stage { order: 1; height: min(92svh, 820px); }
+  #rightCol { order: 2; height: auto; padding: 0; }
+  #leftCol { order: 3; height: 88svh; padding: 0; }
+  .icon-rail { left: 10px; top: 16px; }
+  .worn-strip { left: auto; right: 10px; top: 64px; }
+  .mode-toggle { left: auto; right: 10px; top: 16px; }
+}
+</style>
+</head>
+<body>
+
+<div id="toast"></div>
+
+<div id="app">
+  <!-- LEFT COLUMN -->
+  <section id="leftCol">
+    <header class="brand-bar">
+      <div class="brand-logo"><span class="brand-dot"></span>UNIFORM WORLD</div>
+      <button class="menu-btn" id="stylistHeaderBtn" title="AI Uniform Sets">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+        </svg>
+      </button>
+    </header>
+
+    <div id="shopPanel" class="panel">
+      <div class="search-wrap">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--mute)" stroke-width="2">
+          <circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/>
+        </svg>
+        <input id="searchInput" type="text" placeholder="Search blazers, shirts, skirts, shoes...">
+      </div>
+
+      <!-- Audience Switcher (Boys / Girls / Doctor / Nurse) -->
+      <div class="audience-bar" id="audienceBar">
+        <button class="aud-btn active" data-aud="boys">Boys</button>
+        <button class="aud-btn" data-aud="girls">Girls</button>
+        <button class="aud-btn" data-aud="doctor">Doctor</button>
+        <button class="aud-btn" data-aud="nurse">Nurse</button>
+      </div>
+
+      <!-- Part Filter Tabs -->
+      <div class="cat-tabs" id="catTabs">
+        <button class="cat-tab active" data-cat="all">All</button>
+        <button class="cat-tab" data-cat="t">Tops</button>
+        <button class="cat-tab" data-cat="k">Bottoms</button>
+        <button class="cat-tab" data-cat="s">Shoes</button>
+        <button class="cat-tab" data-cat="g">Bags &amp; Tie</button>
+        <div id="tabIndicator"></div>
+      </div>
+
+      <!-- Scrollable Uniform Grid -->
+      <div class="shop-scroll">
+        <div class="sec-head">
+          <span class="sec-title" id="gridHeading">Boys Uniform</span>
+          <span class="sec-count" id="gridCount">12 items</span>
+        </div>
+        <div class="prod-grid" id="prodGrid"></div>
+      </div>
+
+      <!-- Bottom Navigation -->
+      <nav class="tab-bar">
+        <button class="nav-item" id="navHome">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10.5L12 3l9 7.5V21h-6v-6H9v6H3z"/></svg>
+          <span>Home</span>
+        </button>
+        <button class="nav-item active" id="navExplore">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.5" y2="16.5"/></svg>
+          <span>Explore</span>
+        </button>
+        <button class="nav-item" id="navOutfits">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8z"/></svg>
+          <span>Sets</span>
+        </button>
+        <button class="nav-item" id="navSaved">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-4.5-9-9a5.5 5.5 0 0 1 9-6 5.5 5.5 0 0 1 9 6c-2 4.5-9 9-9 9z"/></svg>
+          <span>Saved</span>
+        </button>
+        <button class="nav-item" id="navProfile">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="13" x2="13" y2="13"/></svg>
+          <span>Quote</span>
+        </button>
+      </nav>
+    </div>
+  </section>
+
+  <!-- CENTER STAGE -->
+  <main id="stage">
+    <!-- AR Fitting Room Layer -->
+    <div id="arRoom">
+      <div class="ar-mirror"></div>
+      <div class="ar-bracket ar-tl"></div>
+      <div class="ar-bracket ar-tr"></div>
+      <div class="ar-bracket ar-bl"></div>
+      <div class="ar-bracket ar-br"></div>
+      <div id="arScan"></div>
+      <div class="ar-pill"><span class="ar-dot"></span><span>AR preview · fitting room</span></div>
+    </div>
+
+    <!-- 3D / AR Toggle -->
+    <div class="mode-toggle" id="modeToggle">
+      <div class="mode-ind"></div>
+      <button class="mode-btn active" data-mode="3d">3D</button>
+      <button class="mode-btn" data-mode="ar">AR</button>
+    </div>
+
+    <!-- Left Floating Icon Rail -->
+    <div class="icon-rail">
+      <button class="rail-btn" id="undoBtn" disabled>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+        <span class="rail-tip">Undo change</span>
+      </button>
+      <button class="rail-btn" id="sizeBtn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="6" r="3"/><path d="M6 21v-5l2-5h8l2 5v5"/></svg>
+        <span class="rail-tip">Size M · 165 cm · Fit profile</span>
+      </button>
+      <button class="rail-btn" data-cycle="t" id="rail-t">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 3l4 3 4-3 5 3-2 5-3-1v11H8V10l-3 1-2-5 5-3z"/></svg>
+        <span class="rail-tip" id="tip-t">Tops</span>
+      </button>
+      <button class="rail-btn" data-cycle="k" id="rail-k">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 4h10l2 16h-5l-2-9-2 9H5L7 4z"/></svg>
+        <span class="rail-tip" id="tip-k">Bottoms</span>
+      </button>
+      <button class="rail-btn" data-cycle="s" id="rail-s">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 16c0-2 2-3 4-3l4-4 3 3c2 2 5 2 7 3v3H3v-2z"/></svg>
+        <span class="rail-tip" id="tip-s">Shoes</span>
+      </button>
+      <button class="rail-btn" data-cycle="g" id="rail-g">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6" y="8" width="12" height="13" rx="2"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+        <span class="rail-tip" id="tip-g">Bags &amp; Tie</span>
+      </button>
+      <button class="rail-btn" id="stylistBtn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="1.9"><path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2z"/></svg>
+        <span class="rail-tip">AI Uniform Stylist · Surprise set</span>
+      </button>
+    </div>
+
+    <!-- Right Floating Worn Strip -->
+    <div class="worn-strip" id="wornStrip"></div>
+
+    <!-- Model Figure + Canvas Compositor -->
+    <div id="figure">
+      <div id="body">
+        <div id="spin">
+          <canvas id="cOld" width="1000" height="1506"></canvas>
+          <canvas id="cNew" width="1000" height="1506"></canvas>
+          <div id="sweepGlint"></div>
+        </div>
+      </div>
+      <div id="floorShadow"></div>
+      <div id="tt">
+        <div class="tt-side"></div>
+        <div class="tt-top"></div>
+        <svg class="tt-ring" viewBox="0 0 300 90" preserveAspectRatio="none">
+          <ellipse id="ttDash" cx="150" cy="45" rx="142" ry="38" fill="none"
+            stroke="rgba(223,192,127,0.34)" stroke-width="1.4"
+            stroke-dasharray="3 5" pathLength="300" />
+        </svg>
+        <div class="tt-label"><span class="tt-arrow l">⟲</span><span>360°</span><span class="tt-arrow r">⟳</span></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- RIGHT COLUMN -->
+  <aside id="rightCol">
+    <div id="lookPanel" class="panel">
+      <div>
+        <div class="look-head">
+          <span class="look-title">YOUR LOOK</span>
+          <span class="look-total" id="lookTotal">Rs. 6,650</span>
+        </div>
+        <div class="look-rows" id="lookRows"></div>
+      </div>
+
+      <div>
+        <div class="fit-box">
+          <div class="fit-head">STYLE &amp; FIT</div>
+          <div class="fit-row">
+            <span class="fit-check ok">✓</span>
+            <span>Fits your size</span>
+            <span class="fit-pct" id="fitSize">100%</span>
+            <div class="fit-bubble">Size M fits your saved school measurements</div>
+          </div>
+          <div class="fit-row">
+            <span class="fit-check ok" id="chkStyle">✓</span>
+            <span>Institutional dress code</span>
+            <span class="fit-pct" id="fitStyle">92%</span>
+            <div class="fit-bubble">Based on 4 uniform pieces &amp; school guidelines</div>
+          </div>
+          <div class="fit-row">
+            <span class="fit-check ok" id="chkBody">✓</span>
+            <span>Complements your frame</span>
+            <span class="fit-pct" id="fitBody">96%</span>
+            <div class="fit-bubble">Tailored cut + formal footwear balance proportions</div>
+          </div>
+        </div>
+
+        <button class="shop-cta" id="shopCta">
+          <span id="ctaText">Shop the Look</span>
+          <span class="bag-badge" id="bagBadge">0</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="recPanel" class="panel">
+      <div class="rec-head">
+        <span style="color:var(--gold)">✦</span>
+        <span>Recommended for you</span>
+      </div>
+      <div class="rec-grid" id="recGrid"></div>
+    </div>
+  </aside>
+</div>
+
+<!-- Order / Quote Bag Modal -->
+<div id="bagModal">
+  <div class="bag-sheet">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <strong style="font-family:'Bodoni Moda',serif;font-size:18px;color:var(--gold);">Uniform Order Summary</strong>
+      <button id="closeBag" style="font-size:18px;color:var(--ink-2);">✕</button>
+    </div>
+    <div id="bagItems"></div>
+    <div style="display:flex;justify-content:space-between;margin-top:14px;font-weight:600;font-size:14px;">
+      <span>Set Total (1 Student)</span>
+      <span id="bagModalTotal" style="color:var(--gold);">Rs. 0</span>
+    </div>
+    <a id="confirmQuoteBtn" class="shop-cta" style="margin-top:16px;text-decoration:none;" href="/#estimator" target="_top">Open bulk estimator</a>
+    <a class="shop-cta" href="/categories#uniform-builder" target="_top" style="margin-top:8px;text-decoration:none;">Open store builder</a>
+  </div>
+</div>
+
+<script>
+/**
+ * UNIFORM WORLD — VIRTUAL TRY-ON COMPOSITOR ENGINE
+ * Drop your generated model PNGs/JPGs into:
+ *   ./images/boys/base.jpg, t2.jpg, t3.jpg, k2.jpg, k3.jpg, s2.jpg, s3.jpg, g2.jpg, g3.jpg
+ *   ./images/girls/base.jpg, ...
+ * If local files are not present yet, the built-in studio renderer synthesizes crisp,
+ * pixel-aligned garments automatically so every piece swaps live with the sweep line.
+ */
+
+const AUDIENCES = {
+  boys: {
+    label: 'Boys Uniform',
+    folder: './images/boys/',
+    skin: '#d9a987',
+    hair: '#17181c',
+    gender: 'boy',
+    items: [
+      { key:'t1', cat:'t', code:'UW-B01', name:'White Oxford Shirt + Tie', price:1150, color:'#f4f5f7', trim:'#1c2b4b', style:'shirt', tags:['formal','crisp'] },
+      { key:'t2', cat:'t', code:'UW-B02', name:'Navy Crest School Blazer', price:2850, color:'#1a2744', trim:'#dfc07f', style:'blazer', tags:['formal','winter'] },
+      { key:'t3', cat:'t', code:'UW-B03', name:'Navy V-Neck Knit Sweater', price:1650, color:'#1c2842', trim:'#dfc07f', style:'sweater', tags:['winter','crisp'] },
+      { key:'k1', cat:'k', code:'UW-B04', name:'Charcoal Formal Trousers', price:1350, color:'#43464d', trim:'#2d3036', style:'trouser', tags:['formal','crisp'] },
+      { key:'k2', cat:'k', code:'UW-B05', name:'Khaki School Chino Pant', price:1450, color:'#c5b18e', trim:'#9e8a68', style:'trouser', tags:['casual','crisp'] },
+      { key:'k3', cat:'k', code:'UW-B06', name:'Navy Tailored Trousers', price:1550, color:'#1b263f', trim:'#111829', style:'trouser', tags:['formal','winter'] },
+      { key:'s1', cat:'s', code:'UW-B07', name:'Black Leather School Shoes', price:2200, color:'#18191c', trim:'#3a3d45', style:'oxford', tags:['formal','crisp'] },
+      { key:'s2', cat:'s', code:'UW-B08', name:'White Canvas PT Sneakers', price:1800, color:'#ecebe6', trim:'#c8c5bc', style:'sneaker', tags:['casual'] },
+      { key:'s3', cat:'s', code:'UW-B09', name:'Brown Penny Loafers', price:2400, color:'#4f3020', trim:'#361f14', style:'loafer', tags:['formal','winter'] },
+      { key:'g1', cat:'g', code:'UW-B10', name:'Ergonomic Navy Backpack', price:1950, color:'#1b2844', trim:'#dfc07f', style:'backpack', tags:['formal','crisp'] },
+      { key:'g2', cat:'g', code:'UW-B11', name:'House Tie & Gold Crest Pin', price:650, color:'#6e1e2a', trim:'#dfc07f', style:'tiepack', tags:['formal','winter'] },
+      { key:'g3', cat:'g', code:'UW-B12', name:'Crossbody Student Satchel', price:1750, color:'#2c2f36', trim:'#dfc07f', style:'satchel', tags:['casual','winter'] }
+    ]
+  },
+  girls: {
+    label: 'Girls Uniform',
+    folder: './images/girls/',
+    skin: '#deb090',
+    hair: '#16171b',
+    gender: 'girl',
+    items: [
+      { key:'t1', cat:'t', code:'UW-G01', name:'Crisp White Shirt + Tie', price:1150, color:'#f4f5f7', trim:'#1c2b4b', style:'shirt', tags:['formal','crisp'] },
+      { key:'t2', cat:'t', code:'UW-G02', name:'Navy Crest Blazer', price:2850, color:'#1a2744', trim:'#dfc07f', style:'blazer', tags:['formal','winter'] },
+      { key:'t3', cat:'t', code:'UW-G03', name:'Navy V-Neck Knit Sweater', price:1650, color:'#1c2842', trim:'#dfc07f', style:'sweater', tags:['winter','crisp'] },
+      { key:'k1', cat:'k', code:'UW-G04', name:'Charcoal Pleated Skirt', price:1350, color:'#454850', trim:'#2f3238', style:'skirt', tags:['formal','crisp'] },
+      { key:'k2', cat:'k', code:'UW-G05', name:'Tartan Plaid Pleated Skirt', price:1450, color:'#26334d', trim:'#8c2632', style:'plaid', tags:['formal','winter'] },
+      { key:'k3', cat:'k', code:'UW-G06', name:'Navy A-Line Uniform Skirt', price:1400, color:'#1c2842', trim:'#121a2b', style:'skirt', tags:['formal','crisp'] },
+      { key:'s1', cat:'s', code:'UW-G07', name:'Mary Jane Shoes + Knee Socks', price:2100, color:'#18191c', trim:'#1c2744', style:'maryjane', tags:['formal','crisp'] },
+      { key:'s2', cat:'s', code:'UW-G08', name:'White PT Sneakers + Socks', price:1800, color:'#ecebe6', trim:'#d0cdc4', style:'sneaker', tags:['casual'] },
+      { key:'s3', cat:'s', code:'UW-G09', name:'Burgundy Formal Loafers', price:2350, color:'#5c1e28', trim:'#3b1118', style:'loafer', tags:['formal','winter'] },
+      { key:'g1', cat:'g', code:'UW-G10', name:'Navy School Backpack', price:1950, color:'#1b2844', trim:'#dfc07f', style:'backpack', tags:['formal','crisp'] },
+      { key:'g2', cat:'g', code:'UW-G11', name:'Ribbon Tie & Crest Brooch', price:650, color:'#6e1e2a', trim:'#dfc07f', style:'tiepack', tags:['formal','winter'] },
+      { key:'g3', cat:'g', code:'UW-G12', name:'Structured Book Tote', price:1650, color:'#2a2d34', trim:'#dfc07f', style:'satchel', tags:['casual','crisp'] }
+    ]
+  },
+  doctor: {
+    label: 'Doctor Uniform',
+    folder: './images/doctor/',
+    skin: '#d6a482',
+    hair: '#18191d',
+    gender: 'boy',
+    items: [
+      { key:'t1', cat:'t', code:'UW-D01', name:'Tailored White Lab Coat', price:2450, color:'#f7f8fa', trim:'#2b6cb0', style:'labcoat', tags:['clinical','crisp'] },
+      { key:'t2', cat:'t', code:'UW-D02', name:'Navy Surgical Scrub Top', price:1450, color:'#1b365d', trim:'#63b3ed', style:'scrubtop', tags:['clinical','scrub'] },
+      { key:'t3', cat:'t', code:'UW-D03', name:'Sage Green OT Tunic', price:1550, color:'#3b5e54', trim:'#a7d7c5', style:'scrubtop', tags:['clinical','scrub'] },
+      { key:'k1', cat:'k', code:'UW-D04', name:'Charcoal Clinical Trousers', price:1550, color:'#3e4249', trim:'#26292e', style:'trouser', tags:['clinical','crisp'] },
+      { key:'k2', cat:'k', code:'UW-D05', name:'Navy Drawstring Scrub Pant', price:1350, color:'#1b365d', trim:'#11233d', style:'trouser', tags:['clinical','scrub'] },
+      { key:'k3', cat:'k', code:'UW-D06', name:'Crisp White Ward Trousers', price:1500, color:'#eceef2', trim:'#cbd2d9', style:'trouser', tags:['clinical','crisp'] },
+      { key:'s1', cat:'s', code:'UW-D07', name:'Black Anti-Slip Ward Shoes', price:2300, color:'#191a1e', trim:'#3b3e47', style:'oxford', tags:['clinical','crisp'] },
+      { key:'s2', cat:'s', code:'UW-D08', name:'White Ergo Medical Clogs', price:1950, color:'#f0f1f4', trim:'#b8bec9', style:'sneaker', tags:['clinical','scrub'] },
+      { key:'s3', cat:'s', code:'UW-D09', name:'Navy Cushioned Duty Shoes', price:2200, color:'#1c2a44', trim:'#4a608a', style:'loafer', tags:['clinical','scrub'] },
+      { key:'g1', cat:'g', code:'UW-D10', name:'Clinical Satchel & Chart Case', price:2150, color:'#232730', trim:'#dfc07f', style:'satchel', tags:['clinical','crisp'] },
+      { key:'g2', cat:'g', code:'UW-D11', name:'Acoustic Stethoscope & ID', price:2850, color:'#1a1d24', trim:'#9aa5b4', style:'tiepack', tags:['clinical','crisp'] },
+      { key:'g3', cat:'g', code:'UW-D12', name:'Emergency Kit Organizer', price:1850, color:'#1b365d', trim:'#dfc07f', style:'backpack', tags:['clinical','scrub'] }
+    ]
+  },
+  nurse: {
+    label: 'Nurse Uniform',
+    folder: './images/nurse/',
+    skin: '#ddb091',
+    hair: '#16171b',
+    gender: 'girl',
+    items: [
+      { key:'t1', cat:'t', code:'UW-N01', name:'Sky Blue Nursing Scrub Top', price:1350, color:'#4a7c9b', trim:'#ffffff', style:'scrubtop', tags:['clinical','crisp'] },
+      { key:'t2', cat:'t', code:'UW-N02', name:'White Piped Nursing Tunic', price:1550, color:'#f5f7fa', trim:'#2b6cb0', style:'labcoat', tags:['clinical','crisp'] },
+      { key:'t3', cat:'t', code:'UW-N03', name:'Navy Ward Fleece Jacket', price:1850, color:'#1c2c4c', trim:'#dfc07f', style:'sweater', tags:['clinical','winter'] },
+      { key:'k1', cat:'k', code:'UW-N04', name:'Sky Blue Tapered Scrub Pant', price:1300, color:'#4a7c9b', trim:'#365e78', style:'trouser', tags:['clinical','crisp'] },
+      { key:'k2', cat:'k', code:'UW-N05', name:'White Clinical Utility Pant', price:1400, color:'#eff1f5', trim:'#cbd2d9', style:'trouser', tags:['clinical','crisp'] },
+      { key:'k3', cat:'k', code:'UW-N06', name:'Navy Stretch Nursing Pant', price:1450, color:'#1c2c4c', trim:'#111c33', style:'trouser', tags:['clinical','winter'] },
+      { key:'s1', cat:'s', code:'UW-N07', name:'White Non-Slip Nursing Clogs', price:1950, color:'#f2f3f6', trim:'#c5cad3', style:'sneaker', tags:['clinical','crisp'] },
+      { key:'s2', cat:'s', code:'UW-N08', name:'Soft Knit Ward Sneakers', price:2100, color:'#d8dee9', trim:'#4a7c9b', style:'sneaker', tags:['clinical','crisp'] },
+      { key:'s3', cat:'s', code:'UW-N09', name:'Black Comfort Duty Shoes', price:2250, color:'#1a1b20', trim:'#3c3f4a', style:'loafer', tags:['clinical','winter'] },
+      { key:'g1', cat:'g', code:'UW-N10', name:'Medical Utility Tote Bag', price:1750, color:'#263852', trim:'#dfc07f', style:'satchel', tags:['clinical','crisp'] },
+      { key:'g2', cat:'g', code:'UW-N11', name:'Retractable ID & Pen Pouch', price:550, color:'#4a7c9b', trim:'#ffffff', style:'tiepack', tags:['clinical','crisp'] },
+      { key:'g3', cat:'g', code:'UW-N12', name:'Compact Shift Backpack', price:1850, color:'#1c2c4c', trim:'#dfc07f', style:'backpack', tags:['clinical','winter'] }
+    ]
+  }
+};
+
+const STYLIST_SETS = [
+  { name: 'Formal Crest Set', look: { t:'t2', k:'k1', s:'s1', g:'g1' } },
+  { name: 'Winter Knit Set',  look: { t:'t3', k:'k3', s:'s3', g:'g2' } },
+  { name: 'Regular Daily Set',look: { t:'t1', k:'k1', s:'s1', g:'g1' } },
+  { name: 'PT & Sports Day',  look: { t:'t1', k:'k2', s:'s2', g:'g3' } },
+  { name: 'Assembly Honours', look: { t:'t2', k:'k2', s:'s1', g:'g2' } }
+];
+
+const REGIONS = {
+  t: [7, 53],
+  k: [32, 57],
+  s: [53, 100],
+  g: [45, 75]
+};
+
+let state = {
+  audience: Object.hasOwn(AUDIENCES, new URLSearchParams(location.search).get('audience'))
+    ? new URLSearchParams(location.search).get('audience') : 'boys',
+  catFilter: 'all',
+  search: '',
+  savedOnly: false,
+  savedKeys: new Set(['boys:k2', 'girls:k2']),
+  look: { t:'t1', k:'k1', s:'s1', g:'g1' },
+  history: [],
+  stylistIdx: 0,
+  bagCount: 0,
+  displayedTotal: 0,
+  animRaf: null
+};
+
+const localPhotoCache = {}; // stores loaded Image or null if missing
+const maskCache = {};       // stores auto-generated soft alpha masks
+
+// Try loading local generated photos from ./images/<audience>/<key>.jpg
+function probeImage(url) {
+  return new Promise(resolve => {
+    if (url in localPhotoCache) return resolve(localPhotoCache[url]);
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => { localPhotoCache[url] = img; resolve(img); };
+    img.onerror = () => { localPhotoCache[url] = null; resolve(null); };
+    img.src = url;
+  });
+}
+
+// Auto-derive 340x512 soft region mask from pixel difference when local photos are provided
+function buildSoftMask(baseImg, varImg, cat) {
+  const key = baseImg.src + '|' + varImg.src;
+  if (maskCache[key]) return maskCache[key];
+  const W = 340, H = 512;
+  const c1 = document.createElement('canvas'); c1.width = W; c1.height = H;
+  const c2 = document.createElement('canvas'); c2.width = W; c2.height = H;
+  const x1 = c1.getContext('2d'), x2 = c2.getContext('2d');
+  x1.drawImage(baseImg, 0, 0, W, H);
+  x2.drawImage(varImg, 0, 0, W, H);
+  const d1 = x1.getImageData(0, 0, W, H).data;
+  const d2 = x2.getImageData(0, 0, W, H).data;
+
+  const raw = document.createElement('canvas'); raw.width = W; raw.height = H;
+  const rx = raw.getContext('2d');
+  const out = rx.createImageData(W, H);
+  const [y0, y1] = REGIONS[cat];
+  const minY = Math.floor((y0 / 100) * H), maxY = Math.ceil((y1 / 100) * H);
+
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      const i = (y * W + x) * 4;
+      let a = 0;
+      if (y >= minY && y <= maxY) {
+        const diff = (Math.abs(d1[i]-d2[i]) + Math.abs(d1[i+1]-d2[i+1]) + Math.abs(d1[i+2]-d2[i+2])) / 3;
+        a = diff > 16 ? 255 : 0;
+      }
+      out.data[i] = 255; out.data[i+1] = 255; out.data[i+2] = 255; out.data[i+3] = a;
+    }
+  }
+  rx.putImageData(out, 0, 0);
+
+  const feathered = document.createElement('canvas'); feathered.width = W; feathered.height = H;
+  const fx = feathered.getContext('2d');
+  fx.filter = 'blur(6px)';
+  fx.drawImage(raw, 0, 0);
+  maskCache[key] = feathered;
+  return feathered;
+}
+
+// High-precision studio garment & figure renderer (used when local JPGs aren't dropped in yet)
+function renderProceduralModel(ctx, audObj, lookObj) {
+  const W = 1000, H = 1506;
+  ctx.clearRect(0, 0, W, H);
+
+  const topItem = audObj.items.find(i => i.key === lookObj.t);
+  const botItem = audObj.items.find(i => i.key === lookObj.k);
+  const shoItem = audObj.items.find(i => i.key === lookObj.s);
+  const bagItem = audObj.items.find(i => i.key === lookObj.g);
+
+  ctx.save();
+  // Subtle floor contact shadow
+  const sh = ctx.createRadialGradient(500, 1475, 10, 500, 1475, 190);
+  sh.addColorStop(0, 'rgba(0,0,0,0.45)');
+  sh.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = sh;
+  ctx.beginPath(); ctx.ellipse(500, 1475, 190, 22, 0, 0, Math.PI*2); ctx.fill();
+
+  // Legs & Socks
+  ctx.fillStyle = audObj.skin;
+  ctx.fillRect(422, 760, 54, 620);
+  ctx.fillRect(524, 760, 54, 620);
+
+  // Knee socks for skirt/maryjane
+  if (botItem.style === 'skirt' || botItem.style === 'plaid' || shoItem.style === 'maryjane') {
+    ctx.fillStyle = shoItem.style === 'sneaker' ? '#f0efe9' : '#1b263f';
+    ctx.fillRect(420, 1050, 58, 340);
+    ctx.fillRect(522, 1050, 58, 340);
+  }
+
+  // Footwear (s)
+  ctx.fillStyle = shoItem.color;
+  // Left & Right shoe
+  [412, 518].forEach((sx, idx) => {
+    ctx.beginPath();
+    ctx.roundRect(sx, 1375, 72, 95, [18, 18, 26, 26]);
+    ctx.fill();
+    ctx.strokeStyle = shoItem.trim;
+    ctx.lineWidth = 4;
+    ctx.stroke();
+    if (shoItem.style === 'sneaker') {
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(sx + 6, 1452, 60, 14);
+      ctx.fillStyle = shoItem.color;
+    }
+  });
+
+  // Bottoms (k): Trousers vs Skirt
+  if (botItem.style === 'trouser') {
+    ctx.fillStyle = botItem.color;
+    // Left leg
+    ctx.beginPath();
+    ctx.moveTo(402, 650); ctx.lineTo(498, 650); ctx.lineTo(486, 1385); ctx.lineTo(414, 1385);
+    ctx.closePath(); ctx.fill();
+    // Right leg
+    ctx.beginPath();
+    ctx.moveTo(502, 650); ctx.lineTo(598, 650); ctx.lineTo(586, 1385); ctx.lineTo(514, 1385);
+    ctx.closePath(); ctx.fill();
+    // Center crease
+    ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(450, 680); ctx.lineTo(450, 1375); ctx.moveTo(550, 680); ctx.lineTo(550, 1375); ctx.stroke();
+  } else {
+    // Pleated / Plaid Skirt
+    ctx.fillStyle = botItem.color;
+    ctx.beginPath();
+    ctx.moveTo(404, 645); ctx.lineTo(596, 645); ctx.lineTo(632, 965); ctx.lineTo(368, 965);
+    ctx.closePath(); ctx.fill();
+    // Pleat lines
+    ctx.strokeStyle = botItem.trim;
+    ctx.lineWidth = 3;
+    for (let px = 395; px <= 605; px += 26) {
+      ctx.beginPath(); ctx.moveTo(500 + (px-500)*0.78, 650); ctx.lineTo(px, 963); ctx.stroke();
+    }
+    if (botItem.style === 'plaid') {
+      ctx.strokeStyle = 'rgba(223,192,127,0.35)';
+      ctx.lineWidth = 2;
+      [740, 830, 910].forEach(py => {
+        ctx.beginPath(); ctx.moveTo(382, py); ctx.lineTo(618, py); ctx.stroke();
+      });
+    }
+  }
+
+  // Arms & Hands
+  ctx.fillStyle = audObj.skin;
+  ctx.beginPath(); ctx.roundRect(334, 345, 44, 435, 22); ctx.fill();
+  ctx.beginPath(); ctx.roundRect(622, 345, 44, 435, 22); ctx.fill();
+
+  // Inner Shirt + Tie base
+  ctx.fillStyle = '#f5f6f8';
+  ctx.beginPath();
+  ctx.moveTo(395, 315); ctx.lineTo(605, 315); ctx.lineTo(598, 655); ctx.lineTo(402, 655);
+  ctx.closePath(); ctx.fill();
+
+  // Striped Tie
+  ctx.fillStyle = bagItem.style === 'tiepack' ? bagItem.color : '#1b2948';
+  ctx.beginPath();
+  ctx.moveTo(490, 325); ctx.lineTo(510, 325); ctx.lineTo(518, 565); ctx.lineTo(500, 595); ctx.lineTo(482, 565);
+  ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = '#dfc07f'; ctx.lineWidth = 3;
+  [380, 430, 480, 530].forEach(ty => {
+    ctx.beginPath(); ctx.moveTo(487, ty); ctx.lineTo(513, ty+14); ctx.stroke();
+  });
+
+  // Top Outer Layer (t)
+  if (topItem.style === 'shirt' || topItem.style === 'scrubtop') {
+    ctx.fillStyle = topItem.color;
+    ctx.beginPath();
+    ctx.moveTo(382, 312); ctx.lineTo(618, 312); ctx.lineTo(602, 658); ctx.lineTo(398, 658);
+    ctx.closePath(); ctx.fill();
+    // Sleeves
+    ctx.beginPath(); ctx.roundRect(330, 318, 56, 390, 20); ctx.fill();
+    ctx.beginPath(); ctx.roundRect(614, 318, 56, 390, 20); ctx.fill();
+    if (topItem.style === 'shirt') {
+      // Re-draw tie on top of shirt
+      ctx.fillStyle = bagItem.style === 'tiepack' ? bagItem.color : '#1b2948';
+      ctx.beginPath();
+      ctx.moveTo(490, 325); ctx.lineTo(510, 325); ctx.lineTo(518, 565); ctx.lineTo(500, 595); ctx.lineTo(482, 565);
+      ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = '#dfc07f'; ctx.lineWidth = 3;
+      [380, 430, 480, 530].forEach(ty => { ctx.beginPath(); ctx.moveTo(487, ty); ctx.lineTo(513, ty+14); ctx.stroke(); });
+    }
+  } else if (topItem.style === 'sweater') {
+    ctx.fillStyle = topItem.color;
+    ctx.beginPath();
+    ctx.moveTo(378, 312); ctx.lineTo(622, 312); ctx.lineTo(606, 668); ctx.lineTo(394, 668);
+    ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.roundRect(326, 318, 58, 395, 22); ctx.fill();
+    ctx.beginPath(); ctx.roundRect(616, 318, 58, 395, 22); ctx.fill();
+    // V-Neck cutout showing white collar & tie
+    ctx.fillStyle = '#f5f6f8';
+    ctx.beginPath(); ctx.moveTo(455, 312); ctx.lineTo(545, 312); ctx.lineTo(500, 425); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = topItem.trim; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.moveTo(455, 314); ctx.lineTo(500, 425); ctx.lineTo(545, 314); ctx.stroke();
+  } else if (topItem.style === 'blazer' || topItem.style === 'labcoat') {
+    const coatLen = topItem.style === 'labcoat' ? 920 : 715;
+    ctx.fillStyle = topItem.color;
+    ctx.beginPath();
+    ctx.moveTo(372, 308); ctx.lineTo(628, 308); ctx.lineTo(618, coatLen); ctx.lineTo(382, coatLen);
+    ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.roundRect(322, 314, 60, 405, 22); ctx.fill();
+    ctx.beginPath(); ctx.roundRect(618, 314, 60, 405, 22); ctx.fill();
+    // Lapels & Shirt V
+    ctx.fillStyle = '#f5f6f8';
+    ctx.beginPath(); ctx.moveTo(452, 310); ctx.lineTo(548, 310); ctx.lineTo(500, 485); ctx.closePath(); ctx.fill();
+    // Tie inside blazer
+    ctx.fillStyle = bagItem.style === 'tiepack' ? bagItem.color : '#1b2948';
+    ctx.beginPath(); ctx.moveTo(491, 325); ctx.lineTo(509, 325); ctx.lineTo(514, 465); ctx.lineTo(500, 485); ctx.lineTo(486, 465); ctx.closePath(); ctx.fill();
+    // Gold Crest on Left Chest
+    ctx.fillStyle = topItem.trim;
+    ctx.beginPath(); ctx.arc(556, 428, 17, 0, Math.PI*2); ctx.fill();
+  }
+
+  // Neck & Head (Registered at 2.0% top = y:30)
+  ctx.fillStyle = audObj.skin;
+  ctx.fillRect(474, 245, 52, 72);
+  ctx.beginPath(); ctx.ellipse(500, 165, 68, 86, 0, 0, Math.PI*2); ctx.fill();
+
+  // Hair
+  ctx.fillStyle = audObj.hair;
+  if (audObj.gender === 'boy') {
+    ctx.beginPath();
+    ctx.ellipse(500, 118, 72, 54, 0, Math.PI, Math.PI*2);
+    ctx.fill();
+    ctx.beginPath(); ctx.roundRect(430, 108, 140, 36, 18); ctx.fill();
+  } else {
+    ctx.beginPath();
+    ctx.moveTo(422, 150); ctx.quadraticCurveTo(425, 68, 500, 68);
+    ctx.quadraticCurveTo(575, 68, 578, 150); ctx.lineTo(588, 265);
+    ctx.lineTo(558, 265); ctx.lineTo(558, 145); ctx.lineTo(442, 145);
+    ctx.lineTo(442, 265); ctx.lineTo(412, 265); ctx.closePath(); ctx.fill();
+  }
+
+  // Facial features
+  ctx.fillStyle = '#1f1b18';
+  ctx.beginPath(); ctx.arc(474, 162, 5.5, 0, Math.PI*2); ctx.arc(526, 162, 5.5, 0, Math.PI*2); ctx.fill();
+  ctx.strokeStyle = '#9e5d4c'; ctx.lineWidth = 3.5; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.arc(500, 198, 16, 0.2, Math.PI - 0.2); ctx.stroke();
+
+  // Bag / Accessory held in left hand (viewer's right, beside thigh)
+  if (bagItem.style !== 'tiepack') {
+    ctx.strokeStyle = bagItem.color;
+    ctx.lineWidth = 10;
+    ctx.beginPath(); ctx.arc(652, 795, 28, Math.PI, 0); ctx.stroke();
+
+    ctx.fillStyle = bagItem.color;
+    const bw = bagItem.style === 'backpack' ? 132 : 112;
+    const bh = bagItem.style === 'backpack' ? 195 : 145;
+    ctx.beginPath(); ctx.roundRect(604, 805, bw, bh, 22); ctx.fill();
+    ctx.strokeStyle = bagItem.trim;
+    ctx.lineWidth = 3;
+    ctx.strokeRect(622, 855, bw - 36, bh - 75);
+  }
+
+  ctx.restore();
+}
+
+// Core Compositor: blends local pixel-aligned photos via soft masks, or falls back cleanly
+async function drawLookToCanvas(canvas, audKey, lookObj) {
+  const ctx = canvas.getContext('2d');
+  const audObj = AUDIENCES[audKey];
+  const baseUrl = audObj.folder + 'base.jpg';
+  const baseImg = await probeImage(baseUrl);
+
+  if (!baseImg) {
+    renderProceduralModel(ctx, audObj, lookObj);
+    return;
+  }
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.drawImage(baseImg, 0, 0, canvas.width, canvas.height);
+
+  // Layer order: shoes -> bottom -> top -> accessory
+  const order = ['s', 'k', 't', 'g'];
+  const off = document.createElement('canvas');
+  off.width = canvas.width; off.height = canvas.height;
+  const octx = off.getContext('2d');
+
+  for (const cat of order) {
+    const key = lookObj[cat];
+    if (key.endsWith('1')) continue;
+    const varImg = await probeImage(audObj.folder + key + '.jpg');
+    if (!varImg) continue;
+
+    const mask = buildSoftMask(baseImg, varImg, cat);
+    octx.clearRect(0, 0, off.width, off.height);
+    octx.globalCompositeOperation = 'source-over';
+    octx.drawImage(mask, 0, 0, off.width, off.height);
+    octx.globalCompositeOperation = 'source-in';
+    octx.drawImage(varImg, 0, 0, off.width, off.height);
+
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.drawImage(mask, 0, 0, canvas.width, canvas.height);
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.drawImage(off, 0, 0);
+  }
+  ctx.globalCompositeOperation = 'source-over';
+}
+
+// Thumbnail SVG generator (so grid, strip, look rows & recommendations look crisp immediately)
+function makeThumbSVG(item) {
+  const bg = '%2321242b';
+  const c = encodeURIComponent(item.color);
+  const t = encodeURIComponent(item.trim);
+  let shape = '';
+  if (item.style === 'blazer' || item.style === 'labcoat') {
+    shape = `<path d='M34 22 L50 16 L66 22 L76 34 L70 84 L30 84 L24 34 Z' fill='${c}' stroke='${t}' stroke-width='2'/><polygon points='45,18 55,18 50,48' fill='%23f4f5f7'/><circle cx='60' cy='42' r='3.5' fill='${t}'/>`;
+  } else if (item.style === 'sweater') {
+    shape = `<path d='M34 22 L50 18 L66 22 L76 34 L70 82 L30 82 L24 34 Z' fill='${c}'/><polyline points='42,20 50,42 58,20' fill='none' stroke='${t}' stroke-width='2.5'/>`;
+  } else if (item.style === 'shirt' || item.style === 'scrubtop') {
+    shape = `<path d='M34 22 L50 18 L66 22 L76 34 L70 82 L30 82 L24 34 Z' fill='${c}' stroke='${t}' stroke-width='1.5'/><rect x='48' y='24' width='4' height='36' fill='${t}'/>`;
+  } else if (item.style === 'trouser') {
+    shape = `<path d='M36 18 L64 18 L68 86 L53 86 L50 46 L47 86 L32 86 Z' fill='${c}' stroke='${t}' stroke-width='1.5'/>`;
+  } else if (item.style === 'skirt' || item.style === 'plaid') {
+    shape = `<polygon points='36,22 64,22 74,80 26,80' fill='${c}' stroke='${t}' stroke-width='2'/><line x1='43' y1='22' x2='39' y2='80' stroke='${t}' stroke-width='1.5'/><line x1='57' y1='22' x2='61' y2='80' stroke='${t}' stroke-width='1.5'/>`;
+  } else if (item.cat === 's') {
+    shape = `<path d='M24 62 Q36 56 48 48 L60 56 Q74 60 78 68 L78 76 L24 76 Z' fill='${c}' stroke='${t}' stroke-width='2'/>`;
+  } else {
+    shape = `<rect x='33' y='28' width='34' height='48' rx='8' fill='${c}' stroke='${t}' stroke-width='2'/><path d='M42 28 V21 A8 8 0 0 1 58 21 V28' fill='none' stroke='${t}' stroke-width='2.5'/>`;
+  }
+  return `data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='${bg}'/>${shape}</svg>`;
+}
+
+// Sweep-Line Transition Animation (720ms quadratic ease-in-out)
+let sweepFrame = null;
+async function renderWithSweep(cat) {
+  const cOld = document.getElementById('cOld');
+  const cNew = document.getElementById('cNew');
+  const glint = document.getElementById('sweepGlint');
+
+  if (sweepFrame) {
+    cancelAnimationFrame(sweepFrame);
+    cOld.getContext('2d').drawImage(cNew, 0, 0);
+    cOld.style.clipPath = 'none';
+    cNew.style.clipPath = 'none';
+  }
+
+  await drawLookToCanvas(cNew, state.audience, state.look);
+
+  const [yStart, yEnd] = REGIONS[cat] || [0, 100];
+  const duration = 720;
+  const t0 = performance.now();
+  glint.style.opacity = '1';
+
+  function step(now) {
+    const raw = Math.min(1, (now - t0) / duration);
+    const ease = raw < 0.5 ? 2 * raw * raw : 1 - Math.pow(-2 * raw + 2, 2) / 2;
+    const y = yStart + (yEnd - yStart) * ease;
+
+    cNew.style.clipPath = `inset(0 0 ${100 - y}% 0)`;
+    cOld.style.clipPath = `inset(${y}% 0 0 0)`;
+    glint.style.top = `${y}%`;
+
+    if (raw < 1) {
+      sweepFrame = requestAnimationFrame(step);
+    } else {
+      cOld.getContext('2d').drawImage(cNew, 0, 0);
+      cOld.style.clipPath = 'none';
+      cNew.style.clipPath = 'none';
+      glint.style.opacity = '0';
+      sweepFrame = null;
+    }
+  }
+  sweepFrame = requestAnimationFrame(step);
+}
+
+// Toast helper
+let toastTimer = null;
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 1800);
+}
+
+// Fly thumbnail animation
+function flyToTarget(sourceEl, targetEl) {
+  if (!sourceEl || !targetEl) return;
+  const r1 = sourceEl.getBoundingClientRect();
+  const r2 = targetEl.getBoundingClientRect();
+  const clone = sourceEl.cloneNode(true);
+  clone.className = 'fly-clone';
+  Object.assign(clone.style, {
+    left: r1.left + 'px', top: r1.top + 'px',
+    width: r1.width + 'px', height: r1.height + 'px'
+  });
+  document.body.appendChild(clone);
+  requestAnimationFrame(() => {
+    Object.assign(clone.style, {
+      left: r2.left + 'px', top: r2.top + 'px',
+      width: r2.width + 'px', height: r2.height + 'px',
+      opacity: '0.25'
+    });
+  });
+  setTimeout(() => clone.remove(), 540);
+}
+
+// Wear a piece
+function wearPiece(key, sourceEl = null) {
+  const cat = key[0];
+  if (state.look[cat] === key) return;
+  state.history.push({ audience: state.audience, look: { ...state.look } });
+  state.look[cat] = key;
+
+  const aud = AUDIENCES[state.audience];
+  const item = aud.items.find(i => i.key === key);
+
+  renderWithSweep(cat);
+  syncUI(cat);
+
+  if (sourceEl) {
+    const slotEl = document.querySelector(`.strip-slot[data-cat="${cat}"]`);
+    flyToTarget(sourceEl, slotEl);
+  }
+  showToast(`Trying on · ${item.name}`);
+}
+
+function cycleCategory(cat) {
+  const cur = parseInt(state.look[cat][1], 10);
+  const next = cur >= 3 ? 1 : cur + 1;
+  wearPiece(`${cat}${next}`);
+}
+
+// Animated NPR total counter (600ms ease-out cubic)
+function animateTotal(targetVal) {
+  const el = document.getElementById('lookTotal');
+  const startVal = state.displayedTotal;
+  const t0 = performance.now();
+  function tick(now) {
+    const p = Math.min(1, (now - t0) / 600);
+    const ease = 1 - Math.pow(1 - p, 3);
+    const val = Math.round(startVal + (targetVal - startVal) * ease);
+    state.displayedTotal = val;
+    el.textContent = `Rs. ${val.toLocaleString()}`;
+    if (p < 1) requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}
+
+// Sync entire UI
+function syncUI(changedCat = null) {
+  const aud = AUDIENCES[state.audience];
+  const wornSet = new Set(Object.values(state.look));
+
+  // Update Undo button & Rail tooltips
+  document.getElementById('undoBtn').disabled = state.history.length === 0;
+  ['t','k','s','g'].forEach(c => {
+    const it = aud.items.find(i => i.key === state.look[c]);
+    const labelMap = { t:'Tops', k:'Bottoms', s:'Shoes', g:'Bags & Tie' };
+    document.getElementById(`tip-${c}`).textContent = `${labelMap[c]} · ${it.name}`;
+  });
+
+  // Update Heading ("Boys Uniform", "Girls Uniform", "Saved pieces", etc.)
+  const heading = state.savedOnly ? 'Saved pieces' : aud.label;
+  document.getElementById('gridHeading').textContent = heading;
+
+  // Filter Grid Items
+  const q = state.search.trim().toLowerCase();
+  const filtered = aud.items.filter(item => {
+    if (state.catFilter !== 'all' && item.cat !== state.catFilter) return false;
+    if (state.savedOnly && !state.savedKeys.has(`${state.audience}:${item.key}`)) return false;
+    if (q && !(item.name.toLowerCase().includes(q) || item.code.toLowerCase().includes(q) || item.tags.join(' ').includes(q))) return false;
+    return true;
+  });
+  document.getElementById('gridCount').textContent = `${filtered.length} items`;
+
+  // Render Grid
+  const grid = document.getElementById('prodGrid');
+  grid.innerHTML = '';
+  filtered.forEach((item, idx) => {
+    const isWearing = wornSet.has(item.key);
+    const fullId = `${state.audience}:${item.key}`;
+    const isSaved = state.savedKeys.has(fullId);
+
+    const card = document.createElement('div');
+    card.className = `prod-card${isWearing ? ' wearing' : ''}`;
+    card.style.animationDelay = `${idx * 35}ms`;
+    card.innerHTML = `
+      <div class="thumb-box">
+        <img class="thumb-img" src="${makeThumbSVG(item)}" alt="${item.name}">
+        <button class="heart-btn${isSaved ? ' saved' : ''}" title="Save piece">♥</button>
+        <span class="wearing-tag">WEARING</span>
+        <span class="tryon-chip">Try on</span>
+      </div>
+      <div class="prod-meta">
+        <div class="prod-code">${item.code}</div>
+        <div class="prod-name">${item.name}</div>
+        <div class="prod-price">Rs. ${item.price.toLocaleString()}</div>
+      </div>
+    `;
+    card.querySelector('.heart-btn').addEventListener('click', e => {
+      e.stopPropagation();
+      if (state.savedKeys.has(fullId)) state.savedKeys.delete(fullId);
+      else state.savedKeys.add(fullId);
+      syncUI();
+    });
+    card.addEventListener('click', () => wearPiece(item.key, card.querySelector('.thumb-box')));
+    grid.appendChild(card);
+  });
+
+  // Render Worn Strip & Right Look Rows
+  const strip = document.getElementById('wornStrip');
+  const rows = document.getElementById('lookRows');
+  strip.innerHTML = '';
+  rows.innerHTML = '';
+
+  let total = 0;
+  const wornItems = ['t','k','s','g'].map(c => aud.items.find(i => i.key === state.look[c]));
+
+  wornItems.forEach(item => {
+    total += item.price;
+
+    // Strip slot
+    const slot = document.createElement('div');
+    slot.className = `strip-slot${changedCat === item.cat ? ' pop' : ''}`;
+    slot.dataset.cat = item.cat;
+    slot.innerHTML = `<img class="thumb-img" src="${makeThumbSVG(item)}" alt="${item.name}">`;
+    slot.addEventListener('click', () => cycleCategory(item.cat));
+    strip.appendChild(slot);
+
+    // Look row
+    const row = document.createElement('div');
+    row.className = 'look-row';
+    row.innerHTML = `
+      <div class="look-thumb${changedCat === item.cat ? ' swapIn' : ''}">
+        <img class="thumb-img" src="${makeThumbSVG(item)}" alt="${item.name}">
+      </div>
+      <div class="look-info">
+        <div class="look-store">${item.code}</div>
+        <div class="look-name">${item.name}</div>
+        <div class="look-price">Rs. ${item.price.toLocaleString()}</div>
+      </div>
+      <span class="look-chev">›</span>
+    `;
+    row.addEventListener('mouseenter', () => slot.classList.add('hl'));
+    row.addEventListener('mouseleave', () => slot.classList.remove('hl'));
+    row.addEventListener('click', () => {
+      setCategoryTab(item.cat);
+      cycleCategory(item.cat);
+    });
+    rows.appendChild(row);
+  });
+
+  animateTotal(total);
+
+  // Compute Style & Fit Checks
+  const tagCounts = {};
+  wornItems.forEach(it => it.tags.forEach(tg => tagCounts[tg] = (tagCounts[tg] || 0) + 1));
+  const maxTag = Math.max(...Object.values(tagCounts));
+  const styleScore = Math.min(99, 56 + 9 * maxTag);
+  const bodyScore = 78 + (state.look.k === 'k1' ? 14 : state.look.k === 'k3' ? 10 : 6) + (state.look.s !== 's2' ? 4 : 0);
+
+  document.getElementById('fitStyle').textContent = `${styleScore}%`;
+  document.getElementById('fitBody').textContent = `${bodyScore}%`;
+  document.getElementById('chkStyle').classList.toggle('ok', styleScore >= 80);
+  document.getElementById('chkBody').classList.toggle('ok', bodyScore >= 80);
+
+  // Recommended for you (3 unworn items matching top's primary tag)
+  const topTag = wornItems[0].tags[0];
+  const unworn = aud.items.filter(i => !wornSet.has(i.key));
+  unworn.sort((a, b) => (b.tags.includes(topTag) ? 1 : 0) - (a.tags.includes(topTag) ? 1 : 0));
+
+  const recGrid = document.getElementById('recGrid');
+  recGrid.innerHTML = '';
+  unworn.slice(0, 3).forEach(item => {
+    const rc = document.createElement('div');
+    rc.className = 'rec-card';
+    rc.innerHTML = `
+      <div class="rec-thumb"><img class="thumb-img" src="${makeThumbSVG(item)}" alt="${item.name}"></div>
+      <div class="rec-name">${item.name}</div>
+      <div class="rec-price">Rs. ${item.price.toLocaleString()}</div>
+    `;
+    rc.addEventListener('click', () => wearPiece(item.key, rc.querySelector('.rec-thumb')));
+    recGrid.appendChild(rc);
+  });
+}
+
+// Sliding Tab Indicator
+function setCategoryTab(cat) {
+  state.catFilter = cat;
+  const tabs = document.querySelectorAll('.cat-tab');
+  const ind = document.getElementById('tabIndicator');
+  tabs.forEach(t => {
+    const active = t.dataset.cat === cat;
+    t.classList.toggle('active', active);
+    if (active) {
+      ind.style.left = t.offsetLeft + 'px';
+      ind.style.width = t.offsetWidth + 'px';
+    }
+  });
+  syncUI();
+}
+
+// Audience Switcher (Boys / Girls / Doctor / Nurse)
+document.getElementById('audienceBar').addEventListener('click', async e => {
+  const btn = e.target.closest('.aud-btn');
+  if (!btn) return;
+  const nextAud = btn.dataset.aud;
+  if (nextAud === state.audience) return;
+  state.audience = nextAud;
+  state.savedOnly = false;
+  document.querySelectorAll('.aud-btn').forEach(b => b.classList.toggle('active', b === btn));
+  await drawLookToCanvas(document.getElementById('cOld'), state.audience, state.look);
+  syncUI();
+  showToast(`Switched to · ${AUDIENCES[nextAud].label}`);
+});
+
+document.getElementById('catTabs').addEventListener('click', e => {
+  const btn = e.target.closest('.cat-tab');
+  if (btn) setCategoryTab(btn.dataset.cat);
+});
+
+document.getElementById('searchInput').addEventListener('input', e => {
+  state.search = e.target.value;
+  syncUI();
+});
+
+// Rail buttons
+document.getElementById('undoBtn').addEventListener('click', async () => {
+  const prev = state.history.pop();
+  if (!prev) return;
+  const changed = ['t','k','s','g'].find(c => prev.look[c] !== state.look[c]) || 't';
+  state.audience = prev.audience;
+  state.look = prev.look;
+  document.querySelectorAll('.aud-btn').forEach(b => b.classList.toggle('active', b.dataset.aud === state.audience));
+  renderWithSweep(changed);
+  syncUI(changed);
+  showToast('Undid last change');
+});
+
+document.getElementById('sizeBtn').addEventListener('click', () => {
+  showToast('Size M · 165 cm · Fit profile saved');
+});
+
+document.querySelectorAll('[data-cycle]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const cat = btn.dataset.cycle;
+    setCategoryTab(cat);
+    cycleCategory(cat);
+  });
+});
+
+// AI Uniform Stylist (steps through curated sets 520ms apart)
+function runStylist() {
+  const preset = STYLIST_SETS[state.stylistIdx % STYLIST_SETS.length];
+  state.stylistIdx++;
+  showToast(`AI Stylist · ${preset.name}`);
+  ['t','k','s','g'].forEach((cat, idx) => {
+    setTimeout(() => {
+      if (state.look[cat] !== preset.look[cat]) {
+        state.look[cat] = preset.look[cat];
+        renderWithSweep(cat);
+        syncUI(cat);
+      }
+    }, idx * 520);
+  });
+}
+document.getElementById('stylistBtn').addEventListener('click', runStylist);
+document.getElementById('stylistHeaderBtn').addEventListener('click', runStylist);
+document.getElementById('navOutfits').addEventListener('click', runStylist);
+
+// Bottom Nav actions
+document.getElementById('navHome').addEventListener('click', () => {
+  state.search = '';
+  state.savedOnly = false;
+  document.getElementById('searchInput').value = '';
+  setCategoryTab('all');
+  showToast('Filters reset');
+});
+document.getElementById('navExplore').addEventListener('click', () => {
+  state.savedOnly = false;
+  syncUI();
+});
+document.getElementById('navSaved').addEventListener('click', () => {
+  state.savedOnly = !state.savedOnly;
+  syncUI();
+  showToast(state.savedOnly ? 'Showing saved pieces' : 'Showing all pieces');
+});
+
+// 3D / AR Mode Toggle
+document.getElementById('modeToggle').addEventListener('click', e => {
+  const btn = e.target.closest('.mode-btn');
+  if (!btn) return;
+  const isAr = btn.dataset.mode === 'ar';
+  const wrap = document.getElementById('modeToggle');
+  wrap.classList.toggle('ar', isAr);
+  wrap.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b === btn));
+  document.getElementById('arRoom').classList.toggle('active', isAr);
+});
+
+// 360° Drag-to-Rotate + Turntable Dash Velocity
+let ry = 0, dragging = false, startX = 0, startRy = 0, dashOffset = 0, spinBoost = 0;
+const bodyEl = document.getElementById('body');
+const shadowEl = document.getElementById('floorShadow');
+const dashEl = document.getElementById('ttDash');
+
+bodyEl.addEventListener('pointerdown', e => {
+  dragging = true;
+  startX = e.clientX;
+  startRy = ry;
+  bodyEl.setPointerCapture(e.pointerId);
+});
+bodyEl.addEventListener('pointermove', e => {
+  if (!dragging) return;
+  const dx = e.clientX - startX;
+  const nextRy = Math.max(-34, Math.min(34, startRy + dx * 0.22));
+  spinBoost = Math.abs(nextRy - ry) * 1.4;
+  ry = nextRy;
+});
+bodyEl.addEventListener('pointerup', () => { dragging = false; });
+bodyEl.addEventListener('pointercancel', () => { dragging = false; });
+
+function animLoop() {
+  if (!dragging && Math.abs(ry) > 0.05) {
+    ry *= 0.92;
+  } else if (!dragging) {
+    ry = 0;
+  }
+  document.documentElement.style.setProperty('--ry', `${ry.toFixed(2)}deg`);
+  shadowEl.style.transform = `translateX(calc(-50% + ${ry * 0.7}px))`;
+
+  dashOffset = (dashOffset + 0.35 + spinBoost) % 300;
+  spinBoost *= 0.9;
+  dashEl.setAttribute('stroke-dashoffset', dashOffset.toFixed(1));
+  requestAnimationFrame(animLoop);
+}
+requestAnimationFrame(animLoop);
+
+// Shop the Look CTA & Bag/Quote Modal
+function openBagModal() {
+  const aud = AUDIENCES[state.audience];
+  const wornItems = ['t','k','s','g'].map(c => aud.items.find(i => i.key === state.look[c]));
+  const bagItems = document.getElementById('bagItems');
+  let sum = 0;
+  bagItems.innerHTML = wornItems.map(it => {
+    sum += it.price;
+    return `<div class="bag-item"><span>${it.name} <small style="color:var(--mute)">(${it.code})</small></span><strong>Rs. ${it.price.toLocaleString()}</strong></div>`;
+  }).join('');
+  document.getElementById('bagModalTotal').textContent = `Rs. ${sum.toLocaleString()}`;
+  document.getElementById('bagModal').classList.add('open');
+}
+
+document.getElementById('shopCta').addEventListener('click', () => {
+  const cta = document.getElementById('shopCta');
+  cta.classList.remove('sheen');
+  void cta.offsetWidth;
+  cta.classList.add('sheen');
+
+  document.querySelectorAll('.look-thumb').forEach(th => flyToTarget(th, cta));
+  state.bagCount += 4;
+  const badge = document.getElementById('bagBadge');
+  badge.textContent = state.bagCount;
+  badge.classList.add('show');
+
+  document.getElementById('ctaText').textContent = 'View set summary';
+  showToast(`4 preview pieces · Rs. ${state.displayedTotal.toLocaleString()}`);
+  setTimeout(() => {
+    document.getElementById('ctaText').textContent = 'Shop the Look';
+    openBagModal();
+  }, 650);
+});
+
+document.getElementById('navProfile').addEventListener('click', openBagModal);
+document.getElementById('closeBag').addEventListener('click', () => document.getElementById('bagModal').classList.remove('open'));
+
+
+// Initial Boot
+(async function init() {
+  document.querySelectorAll('.aud-btn').forEach(button => button.classList.toggle('active', button.dataset.aud === state.audience));
+  await drawLookToCanvas(document.getElementById('cOld'), state.audience, state.look);
+  setCategoryTab('all');
+})();
+</script>
+</body>
+</html>

@@ -1,4 +1,5 @@
 // ALL PRICES AND CLOTH DETAILS ARE PLACEHOLDERS. REPLACE BEFORE LAUNCH.
+import { suppliedPieces, type SuppliedCategory } from './supplied-pieces';
 
 export const categorySlugs = ['school', 'college', 'hospital'] as const;
 export type CatalogCategorySlug = (typeof categorySlugs)[number];
@@ -32,6 +33,8 @@ const placeholderCloth: ClothDetails = {
   sizes: 'XS to XXL',
 };
 
+const schoolPhotoSlugs = new Set(['shirt','blazer','sweater','trousers','navy-trousers','shoes']);
+
 function makePiece(
   category: CatalogCategorySlug,
   gender: CatalogGender,
@@ -45,10 +48,19 @@ function makePiece(
     name,
     price,
     bulkPrice: Math.round((price * 0.91) / 10) * 10,
-    image: `/pieces/${category}-${gender}-${slug}.webp`,
+    image: category === 'school' && schoolPhotoSlugs.has(slug)
+      ? `/pieces/school-catalog/${slug}.webp`
+      : `/pieces/${category}-${gender}-${slug}.webp`,
     cloth: { ...placeholderCloth },
     description,
   };
+}
+
+function extraPieces(category:SuppliedCategory, gender:CatalogGender):CatalogPiece[] {
+  return suppliedPieces[category][gender].map(([slug,name,price]) => ({
+    ...makePiece(category,gender,slug,name,price,`${name} for the ${category} uniform collection.`),
+    image:`/pieces/catalog/${category}-${gender}-${slug}.webp`,
+  }));
 }
 
 export const catalog = {
@@ -58,23 +70,25 @@ export const catalog = {
     genders: {
       men: {
         pieces: [
-          makePiece('school', 'men', 'blazer', 'Blazer', 3200, "A smart school blazer, finished with your institution's colours and crest."),
-          makePiece('school', 'men', 'shirt', 'Shirt', 900, 'A comfortable uniform shirt made for busy school days.'),
-          makePiece('school', 'men', 'trousers', 'Trousers', 1500, 'Hard-wearing tailored trousers with a comfortable everyday fit.'),
+          makePiece('school', 'men', 'blazer', 'Crest blazer', 2850, "A smart school blazer, finished with your institution's colours and crest."),
+          makePiece('school', 'men', 'shirt', 'Oxford shirt', 1150, 'A comfortable uniform shirt made for busy school days.'),
+          makePiece('school', 'men', 'trousers', 'Grey trousers', 1350, 'Hard-wearing tailored trousers with a comfortable everyday fit.'),
+          makePiece('school', 'men', 'navy-trousers', 'Navy trousers', 1550, 'Tailored navy trousers for everyday school wear.'),
           makePiece('school', 'men', 'tie', 'Striped tie', 450, 'Made-to-order striped tie with configurable finish.'),
-          makePiece('school', 'men', 'sweater', 'V-neck sweater', 1650, 'Made-to-order v-neck sweater with configurable finish.'),
-          makePiece('school', 'men', 'shoes', 'School shoes', 1850, 'Made-to-order school shoes with configurable finish.'),
+          makePiece('school', 'men', 'sweater', 'Knit sweater', 1650, 'Made-to-order v-neck sweater with configurable finish.'),
+          makePiece('school', 'men', 'shoes', 'School shoes', 2200, 'Made-to-order school shoes with configurable finish.'),
         ],
       },
       women: {
         pieces: [
-          makePiece('school', 'women', 'blazer', 'Blazer', 3000, "A smart school blazer, finished with your institution's colours and crest."),
-          makePiece('school', 'women', 'shirt', 'Shirt', 850, 'A comfortable uniform shirt made for busy school days.'),
+          makePiece('school', 'women', 'blazer', 'Crest blazer', 2850, "A smart school blazer, finished with your institution's colours and crest."),
+          makePiece('school', 'women', 'shirt', 'Oxford shirt', 1150, 'A comfortable uniform shirt made for busy school days.'),
           makePiece('school', 'women', 'skirt', 'Skirt', 1300, 'A practical uniform skirt with a comfortable everyday fit.'),
           makePiece('school', 'women', 'tie', 'Striped tie', 450, 'Made-to-order striped tie with configurable finish.'),
-          makePiece('school', 'women', 'sweater', 'V-neck sweater', 1650, 'Made-to-order v-neck sweater with configurable finish.'),
-          makePiece('school', 'women', 'shoes', 'School shoes', 1850, 'Made-to-order school shoes with configurable finish.'),
-          makePiece('school', 'women', 'trousers', 'School trousers', 1500, 'Made-to-order school trousers with configurable finish.'),
+          makePiece('school', 'women', 'sweater', 'Knit sweater', 1650, 'Made-to-order v-neck sweater with configurable finish.'),
+          makePiece('school', 'women', 'shoes', 'School shoes', 2200, 'Made-to-order school shoes with configurable finish.'),
+          makePiece('school', 'women', 'trousers', 'Grey trousers', 1350, 'Made-to-order school trousers with configurable finish.'),
+          makePiece('school', 'women', 'navy-trousers', 'Navy trousers', 1550, 'Tailored navy trousers for everyday school wear.'),
         ],
       },
     },
@@ -89,6 +103,7 @@ export const catalog = {
           makePiece('college', 'men', 'tshirt', 'T-shirt', 700, 'A soft, breathable T-shirt for teams and physical education.'),
           makePiece('college', 'men', 'track-pants', 'Track pants', 1400, 'Easy-moving track pants designed for practice and PE.'),
           makePiece('college', 'men', 'sneakers', 'Sneakers', 1800, 'A dependable pair of sneakers for training and everyday wear.'),
+          ...extraPieces('college','men'),
         ],
       },
       women: {
@@ -97,6 +112,7 @@ export const catalog = {
           makePiece('college', 'women', 'tshirt', 'T-shirt', 700, 'A soft, breathable T-shirt for teams and physical education.'),
           makePiece('college', 'women', 'track-pants', 'Track pants', 1400, 'Easy-moving track pants designed for practice and PE.'),
           makePiece('college', 'women', 'sneakers', 'Sneakers', 1800, 'A dependable pair of sneakers for training and everyday wear.'),
+          ...extraPieces('college','women'),
         ],
       },
     },
@@ -113,6 +129,7 @@ export const catalog = {
           makePiece('hospital', 'men', 'scrub-top', 'V-neck scrub top', 1200, 'Made-to-order v-neck scrub top with configurable finish.'),
           makePiece('hospital', 'men', 'scrub-pants', 'Scrub trousers', 1450, 'Made-to-order scrub trousers with configurable finish.'),
           makePiece('hospital', 'men', 'shoes', 'Work shoes', 1650, 'Made-to-order work shoes with configurable finish.'),
+          ...extraPieces('hospital','men'),
         ],
       },
       women: {
@@ -123,6 +140,7 @@ export const catalog = {
           makePiece('hospital', 'women', 'scrub-top', 'V-neck scrub top', 1200, 'Made-to-order v-neck scrub top with configurable finish.'),
           makePiece('hospital', 'women', 'scrub-pants', 'Scrub trousers', 1450, 'Made-to-order scrub trousers with configurable finish.'),
           makePiece('hospital', 'women', 'shoes', 'Work shoes', 1650, 'Made-to-order work shoes with configurable finish.'),
+          ...extraPieces('hospital','women'),
         ],
       },
     },

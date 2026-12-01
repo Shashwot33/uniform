@@ -15,6 +15,7 @@ type Props = {
 
 export default function SiteShell({ children, backgroundImageAvailable }: Props) {
   const pathname = usePathname();
+  const studioPage = /^\/categories(?:\/(?:school|college|hospital))?$/.test(pathname);
 
   return (
     <>
@@ -23,7 +24,7 @@ export default function SiteShell({ children, backgroundImageAvailable }: Props)
       <Navbar />
       <main className="site-main">{children}</main>
       <Footer />
-      {pathname !== '/contact' && <WhatsAppButton />}
+      {pathname !== '/contact' && !studioPage && <WhatsAppButton />}
     </>
   );
 }

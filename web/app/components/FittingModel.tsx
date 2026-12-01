@@ -1,5 +1,5 @@
-import { useId, type PointerEvent } from 'react';
-import { garmentColor, type Garment, type ShopProduct } from '../../data/shop';
+import { useEffect, useId, useRef, type KeyboardEvent, type PointerEvent } from 'react';
+import { garmentColor, getProduct, type Garment, type ShopProduct } from '../../data/shop';
 
 type Scene = { file:string; masks:Partial<Record<Garment,string>>; crest:[number,number] };
 const boyPants='M35 51 65 51 64 90 54 91 50 64 46 91 36 91Z';
@@ -60,38 +60,154 @@ export function FittingThumbnail({profile,item}:{profile:keyof typeof scenes;ite
   </svg>;
 }
 
-export default function FittingModel({ profile,name,worn,outfit,crest,crestOn,angle,onPointerDown,onPointerMove,onLostPointerCapture }:{
-  profile:keyof typeof scenes; name:string; worn:ShopProduct[]; outfit:Record<string,string>;
-  crest:string; crestOn:boolean; angle:number;
-  onPointerDown:(event:PointerEvent<SVGSVGElement>)=>void;
-  onPointerMove:(event:PointerEvent<SVGSVGElement>)=>void;
+const WIDTH=1000;
+const HEIGHT=1506;
+const imageCache=new Map<string,Promise<HTMLImageElement>>();
+function loadImage(url:string) {
+  const cached=imageCache.get(url);
+  if(cached)return cached;
+  const pending=new Promise<HTMLImageElement>((resolve,reject)=>{
+    const image=new Image();
+    image.onload=()=>resolve(image);
+    image.onerror=()=>reject(new Error('A preview image failed to load.'));
+    image.src=url;
+  });
+  imageCache.set(url,pending);
+  void pending.catch(()=>{if(imageCache.get(url)===pending)imageCache.delete(url);});
+  return pending;
+}
+const sweepRegions:Record<Garment,[number,number]>={
+  shirt:[.07,.53],scrubs:[.07,.55],coat:[.07,.69],blazer:[.07,.55],sweater:[.07,.55],jacket:[.07,.55],
+  tie:[.16,.44],pants:[.44,.95],skirt:[.39,.75],shoes:[.84,1],
+};
+
+function composite(ctx:CanvasRenderingContext2D,layer:CanvasRenderingContext2D,source:HTMLImageElement,pose:Scene,worn:ShopProduct[],outfit:Record<string,string>,badge?:HTMLImageElement) {
+  ctx.clearRect(0,0,WIDTH,HEIGHT);
+  ctx.drawImage(source,0,0,WIDTH,HEIGHT);
+  for(const item of worn) {
+    const shape=pose.masks[item.garment];
+    const color=outfit[item.id];
+    const sourceColor=item.slug==='navy-trousers'?'#474851':garmentColor(item);
+    if(!shape||!color||color===sourceColor)continue;
+    layer.save();
+    layer.clearRect(0,0,WIDTH,HEIGHT);
+    layer.scale(WIDTH/100,HEIGHT/100);
+    layer.clip(new Path2D(shape));
+    layer.drawImage(source,0,0,100,100);
+    layer.restore();
+    const pixels=layer.getImageData(0,0,WIDTH,HEIGHT);
+    const values=rgb(color).map(channel=>channel*255);
+    const base=rgb(sourceColor);
+    const reference=(.2126*base[0]+.7152*base[1]+.0722*base[2])*255;
+    const contrast=Math.min(.9,115/(reference+25));
+    const data=pixels.data;
+    for(let p=0;p<data.length;p+=4) {
+      if(!data[p+3])continue;
+      const shade=(.2126*data[p]+.7152*data[p+1]+.0722*data[p+2]-reference)*contrast;
+      data[p]=values[0]+shade;
+      data[p+1]=values[1]+shade;
+      data[p+2]=values[2]+shade;
+    }
+    layer.putImageData(pixels,0,0);
+    ctx.drawImage(layer.canvas,0,0);
+  }
+  if(badge) {
+    const width=WIDTH*.06;
+    const height=width*(badge.naturalHeight/badge.naturalWidth);
+    ctx.drawImage(badge,pose.crest[0]*WIDTH/100,pose.crest[1]*HEIGHT/100,width,height);
+  }
+}
+
+export default function FittingModel({profile,name,worn,outfit,crest,crestOn,angle,onPointerDown,onPointerMove,onLostPointerCapture,onKeyDown}:{
+  profile:keyof typeof scenes;name:string;worn:ShopProduct[];outfit:Record<string,string>;crest:string;crestOn:boolean;angle:number;
+  onPointerDown:(event:PointerEvent<HTMLDivElement>)=>void;
+  onPointerMove:(event:PointerEvent<HTMLDivElement>)=>void;
   onLostPointerCapture:()=>void;
+  onKeyDown:(event:KeyboardEvent<HTMLDivElement>)=>void;
 }) {
-  const uid=useId().replace(/[^\w-]/g,'');
+  const oldRef=useRef<HTMLCanvasElement>(null);
+  const nextRef=useRef<HTMLCanvasElement>(null);
+  const lineRef=useRef<HTMLSpanElement>(null);
+  const scratch=useRef<CanvasRenderingContext2D|null>(null);
+  const previous=useRef<{pose:Scene;outfit:Record<string,string>;crest:string}|null>(null);
+  const live=useRef({worn,outfit});
+  live.current={worn,outfit};
   const pose=photoFor(profile,worn);
-  const photo=photoUrl(pose);
-  const overlays=worn.filter(item=>pose.masks[item.garment] && outfit[item.id]!==garmentColor(item));
-  return <svg className="fitting-model" viewBox="12 0 76 100" preserveAspectRatio="none" role="img" aria-label={name+' outfit preview'}
-    onPointerDown={onPointerDown} onPointerMove={onPointerMove} onLostPointerCapture={onLostPointerCapture}
-    style={{transform:`perspective(900px) rotateY(${angle}deg)`}}>
-    <defs>{overlays.map(item=>{
-      const id=uid+'-'+item.garment;
-      const channels=rgb(outfit[item.id]);
-      const base=rgb(garmentColor(item));
-      const source=.2126*base[0]+.7152*base[1]+.0722*base[2];
-      const values=channels.map(channel=>{
-        const intercept=channel - Math.min(.9,.45/(source+.1))*source;
-        const contrast=Math.min(.9,.45/(source+.1));
-        return `${.2126*contrast} ${.7152*contrast} ${.0722*contrast} 0 ${intercept}`;
+  const outfitKey=JSON.stringify(outfit);
+  const badgeUrl=crestOn?crest:'';
+  useEffect(()=>{
+    const old=oldRef.current;
+    const next=nextRef.current;
+    const line=lineRef.current;
+    if(!old||!next||!line)return;
+    const from=old.getContext('2d');
+    const to=next.getContext('2d');
+    if(!scratch.current) {
+      const hidden=document.createElement('canvas');
+      hidden.width=WIDTH;
+      hidden.height=HEIGHT;
+      scratch.current=hidden.getContext('2d',{willReadFrequently:true});
+    }
+    const layer=scratch.current;
+    if(!from||!to||!layer)return;
+    let disposed=false;
+    let frame=0;
+    let painted=false;
+    const selected=live.current;
+    const reset=()=>{
+      old.style.clipPath='';
+      next.style.clipPath='inset(0 0 100% 0)';
+      line.hidden=true;
+    };
+    const commit=()=>{
+      from.clearRect(0,0,WIDTH,HEIGHT);
+      from.drawImage(next,0,0);
+      previous.current={pose,outfit:selected.outfit,crest:badgeUrl};
+      reset();
+    };
+    void Promise.all([loadImage(photoUrl(pose)),badgeUrl?loadImage(badgeUrl).catch(()=>undefined):undefined]).then(([photo,badge])=>{
+      if(disposed)return;
+      const oldState=previous.current;
+      composite(to,layer,photo,pose,selected.worn,selected.outfit,badge);
+      painted=true;
+      if(!oldState||matchMedia('(prefers-reduced-motion: reduce)').matches) {commit();return;}
+      const changed=[...new Set([...Object.keys(oldState.outfit),...Object.keys(selected.outfit)])].filter(id=>oldState.outfit[id]!==selected.outfit[id]);
+      const ranges=changed.flatMap(id=>{
+        const piece=getProduct(id);
+        return piece?[sweepRegions[piece.garment]]:[];
       });
-      return <g key={id}>
-        <clipPath id={id+'-clip'}><path d={pose.masks[item.garment]}/></clipPath>
-        <filter id={id+'-color'} colorInterpolationFilters="sRGB"><feColorMatrix type="matrix" values={values.join(' ')+' 0 0 0 1 0'} /></filter>
-      </g>;
-    })}</defs>
-    <image key={photo} className="model-photo" href={photo} width="100" height="100" preserveAspectRatio="none" />
-    {overlays.map(item=><image key={item.id} href={photo} width="100" height="100" preserveAspectRatio="none"
-      clipPath={`url(#${uid}-${item.garment}-clip)`} filter={`url(#${uid}-${item.garment}-color)`} />)}
-    {crest && crestOn && <image href={crest} x={pose.crest[0]} y={pose.crest[1]} width="6" height="6" />}
-  </svg>;
+      const wide=oldState.pose!==pose||!ranges.length;
+      const min=wide?.02:Math.min(...ranges.map(range=>range[0]));
+      const max=wide?.98:Math.max(...ranges.map(range=>range[1]));
+      const time=performance.now();
+      function step(now:number) {
+        if(disposed)return;
+        const progress=Math.min(1,(now-time)/720);
+        if(progress===1){commit();return;}
+        const blend=progress<.5?2*progress**2:1-(-2*progress+2)**2/2;
+        const y=(min+(max-min)*blend)*100;
+        old!.style.clipPath=`inset(${y}% 0 0 0)`;
+        next!.style.clipPath=`inset(0 0 ${100-y}% 0)`;
+        line!.style.top=`${y}%`;
+        line!.hidden=false;
+        frame=requestAnimationFrame(step);
+      }
+      step(time);
+    }).catch(()=>{if(!disposed)reset();});
+    return ()=>{
+      disposed=true;
+      cancelAnimationFrame(frame);
+      if(painted)commit();
+      else reset();
+    };
+  },[pose,outfitKey,badgeUrl]);
+
+  return <div className="fitting-model" role="img" tabIndex={0} aria-label={name+' outfit preview. Use left or right arrow to tilt.'}
+    onPointerDown={onPointerDown} onPointerMove={onPointerMove} onLostPointerCapture={onLostPointerCapture} onKeyDown={onKeyDown}>
+    <div className="fitting-spin" style={{transform:`rotateY(${angle}deg)`}}>
+      <canvas ref={oldRef} width={WIDTH} height={HEIGHT} aria-hidden="true"/>
+      <canvas ref={nextRef} width={WIDTH} height={HEIGHT} aria-hidden="true" style={{clipPath:'inset(0 0 100% 0)'}}/>
+      <span ref={lineRef} className="fitting-sweep" hidden/>
+    </div>
+  </div>;
 }

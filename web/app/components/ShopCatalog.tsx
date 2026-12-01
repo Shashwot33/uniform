@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { garmentColor, money, products, type CatalogCategorySlug, type CatalogGender } from '../../data/shop';
 import GarmentArt from './GarmentArt';
+import CatalogPhoto, { hasCatalogPhoto } from './CatalogPhoto';
 import ProductPurchase from './ProductPurchase';
 
 export default function ShopCatalog({category, initialGender = 'all'}: {category?:CatalogCategorySlug;initialGender?:CatalogGender|'all'}) {
@@ -35,7 +36,7 @@ export default function ShopCatalog({category, initialGender = 'all'}: {category
       <button type="button" aria-pressed={showSaved} onClick={()=>setShowSaved(!showSaved)}>{showSaved?'Show all pieces':'Show saved pieces'}</button>
     </div>
     <div className="shop-products">{visible.map(item=><article key={item.id} className="shop-product">
-      <Link className="shop-product-image" href={`/categories/${item.id}`} aria-label={`View ${item.name}, ${item.category}, ${item.gender}`}><GarmentArt kind={item.garment} color={garmentColor(item)} /></Link>
+      <Link className="shop-product-image" href={`/categories/${item.id}`} aria-label={`View ${item.name}, ${item.category}, ${item.gender}`}>{hasCatalogPhoto(item) ? <CatalogPhoto item={item} sizes="(max-width: 650px) 48vw, 235px" /> : <GarmentArt kind={item.garment} color={garmentColor(item)} />}</Link>
       <button className="shop-favorite" aria-label={`Save ${item.name}`} aria-pressed={favorites.includes(item.id)} onClick={()=>toggleSaved(item.id)}>{favorites.includes(item.id)?'♥':'♡'}</button>
       <div className="shop-product-copy"><p className="eyebrow">{item.category} · {item.gender}</p><h3><Link href={`/categories/${item.id}`}>{item.name}</Link></h3><p>{money(item.price)} · Made to order</p><ProductPurchase id={item.id} compact /></div>
     </article>)}</div>

@@ -1,8 +1,14 @@
 :root {
-  --page: #1A1620;
-  --surface: #28242D;
-  --text: #B0A08F;
-  --muted: #8A7E74;
-  --accent: #927B73;
-  --line: color-mix(in srgb, var(--text) 14%, transparent);
+  --page: #f5f1e8;
+  --surface: #fffcf5;
+  --surface-raised: #eae2d3;
+  --text: #172b42;
+  --muted: #505e69;
+  --accent: #855b2b;
+  --accent-soft: #e8d3ac;
+  --navy: #172d47;
+  --navy-raised: #253d57;
+  --navy-line: #64768a;
+  --on-navy: #f8efdf;
+  --line: #d8cebd;
 }
