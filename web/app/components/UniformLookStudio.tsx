@@ -2,9 +2,10 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import type { CatalogCategorySlug } from '../../data/catalog';
 import { previewProducts } from '../../data/uniform-sets';
+import { uniformBuilderEnabled } from '../../data/features';
 import styles from './UniformLookStudio.module.css';
 
 const collections = [
@@ -62,9 +63,9 @@ const categoryCollections = [
   },
 ] as const;
 
-type StudioProps = { mode?: 'roles' | 'categories'; category?: CatalogCategorySlug };
+type StudioProps = { mode?: 'roles' | 'categories'; category?: CatalogCategorySlug; atelier?: boolean };
 
-export default function UniformLookStudio({ mode = 'roles', category }: StudioProps) {
+export default function UniformLookStudio({ mode = 'roles', category, atelier = false }: StudioProps) {
   const categoryMode = mode === 'categories';
   const available = categoryMode ? categoryCollections : collections;
   const [collectionId, setCollectionId] = useState<string>(categoryMode ? category ?? 'school' : 'doctor');
@@ -76,13 +77,14 @@ export default function UniformLookStudio({ mode = 'roles', category }: StudioPr
   const shoppablePieces = previewProducts(collection.id, lookIndex);
   const imagePath = (index: number) => `/uniform-studio/${categoryMode ? 'collections/' : ''}${collection.id}-${index + 1}.webp`;
   const inCurrentCollection = categoryMode && category === collection.id;
+  const canCustomize = inCurrentCollection && uniformBuilderEnabled;
 
   function selectLook(index: number) {
     setSelection(previous => ({ ...previous, [collection.id]: index }));
   }
 
   return (
-    <section className={`${styles.section}${categoryMode ? ` ${styles.collectionSection}` : ''}`} id="uniform-studio" aria-labelledby="uniform-studio-title">
+    <section className={`${styles.section}${categoryMode ? ` ${styles.collectionSection}` : ''}${atelier ? ` ${styles.atelier}` : ''}`} id="uniform-studio" aria-labelledby="uniform-studio-title">
       <div className={styles.heading}>
         <div><p className="eyebrow">Uniform studio</p><h2 id="uniform-studio-title">See the uniform on.</h2></div>
         <div>
@@ -93,7 +95,8 @@ export default function UniformLookStudio({ mode = 'roles', category }: StudioPr
         </div>
       </div>
       <div className={styles.studio}>
-        <div className={`${styles.categories}${categoryMode ? ` ${styles.collectionTabs}` : ''}`} role="group" aria-label="Uniform category">
+        <div className={`${styles.categories}${categoryMode ? ` ${styles.collectionTabs}` : ''}`} role="group" aria-label="Uniform category"
+          style={atelier ? { '--atelier-tab': available.findIndex((item) => item.id === collection.id) } as CSSProperties : undefined}>
           {available.map(item => (
             <button type="button" key={item.id} aria-pressed={item.id === collectionId} onClick={() => setCollectionId(item.id)}>
               <span>{item.name}</span>{!categoryMode && <small>{item.sector}</small>}
@@ -129,8 +132,8 @@ export default function UniformLookStudio({ mode = 'roles', category }: StudioPr
               <p>In this outfit</p>
               <ul>{look.pieces.map(piece => <li key={piece}>{piece}</li>)}</ul>
             </div>
-            <Link className={styles.link} href={inCurrentCollection ? '#uniform-builder' : collection.href}>
-              {inCurrentCollection ? 'Customize this uniform' : `Browse ${collection.sector.toLowerCase()} uniforms`} <span aria-hidden="true">↗</span>
+            <Link className={styles.link} href={canCustomize ? '#uniform-builder' : inCurrentCollection ? '#uniform-catalog' : collection.href}>
+              {canCustomize ? 'Customize this uniform' : `Browse ${collection.sector.toLowerCase()} uniforms`} <span aria-hidden="true">↗</span>
             </Link>
           </div>
         </div>

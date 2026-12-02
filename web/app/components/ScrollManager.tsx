@@ -12,8 +12,11 @@ export default function ScrollManager() {
     if (!fineDesktop || reducedMotion) return;
 
     gsap.registerPlugin(ScrollTrigger);
-    const lenis = new Lenis({ autoRaf: false, lerp: 0.08 });
-    const updateScrollTrigger = () => ScrollTrigger.update();
+    const lenis = new Lenis({ autoRaf: false, lerp: 0.075 });
+    const updateScrollTrigger = () => {
+      ScrollTrigger.update();
+      window.dispatchEvent(new CustomEvent('atelier-scroll', { detail: lenis.velocity }));
+    };
     const tick = (time: number) => lenis.raf(time * 1000);
     lenis.on('scroll', updateScrollTrigger);
     gsap.ticker.add(tick);

@@ -1,95 +1,29 @@
-'use client';
-
-import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { homeContent } from '../../data/home';
 import type { ProcessStep } from '../../data/process';
-import Placeholder from './Placeholder';
 
-type Step = ProcessStep & { imageAvailable: boolean };
-
-function StepImage({ step }: { step: Step }) {
-  return step.imageAvailable ? (
-    <Image
-      src={step.image}
-      alt={`${step.title} process`}
-      width={1000}
-      height={1250}
-      sizes="(max-width: 700px) 90vw, 40vw"
-    />
-  ) : (
-    <Placeholder label={`${step.title} process image`} />
-  );
-}
-
-export default function HomeProcess({ steps }: { steps: Step[] }) {
-  const listRef = useRef<HTMLDivElement | null>(null);
-  const [activeIndex, setActiveIndex] = useState(0);
-
-  useEffect(() => {
-    const list = listRef.current;
-    if (!list) throw new Error('Home process list is missing.');
-    gsap.registerPlugin(ScrollTrigger);
-    const triggers = Array.from(list.querySelectorAll<HTMLElement>('.home-process-step')).map(
-      (step, index) => ScrollTrigger.create({
-        trigger: step,
-        start: 'top 52%',
-        end: 'bottom 52%',
-        onToggle: (self) => {
-          if (self.isActive) setActiveIndex(index);
-        },
-        onRefresh: (self) => {
-          if (self.isActive) setActiveIndex(index);
-        },
-      }),
-    );
-    return () => triggers.forEach((trigger) => trigger.kill());
-  }, [steps.length]);
-
-  return (
-    <section className="home-process-section" aria-labelledby="home-process-heading">
-      <div className="home-section-heading home-process-heading">
-        <p className="eyebrow">{homeContent.process.eyebrow}</p>
-        <h2 className="section-heading" id="home-process-heading">{homeContent.process.heading}</h2>
-      </div>
-      <div className="home-process-layout">
-        <div className="home-process-sticky-visual" aria-hidden="true">
-          <div className="home-process-frame">
-            {steps.map((step, index) => (
-              <div
-                className={`home-process-visual-layer${activeIndex === index ? ' home-process-visual-active' : ''}`}
-                key={step.id}
-              >
-                <StepImage step={step} />
-                <span className="home-process-visual-label">{step.title}</span>
-              </div>
-            ))}
+export default function HomeProcess({ steps }: { steps: (ProcessStep & { imageAvailable: boolean })[] }) {
+  return <section className="atelier-process atelier-section" data-warmth="0" aria-labelledby="home-process-heading">
+    <header className="atelier-heading">
+      <p className="eyebrow">07 / Our process</p>
+      <h2 id="home-process-heading" data-reveal-heading>From enquiry to delivery <em>in six steps</em></h2>
+      <Link className="text-link" href="/about">{homeContent.process.link}</Link>
+    </header>
+    <div className="atelier-process-window">
+      <div className="atelier-process-track">
+        <svg className="atelier-process-thread" viewBox="0 0 1200 40" preserveAspectRatio="none" aria-hidden="true">
+          <path data-thread pathLength="1" d="M0 20Q50 2 100 20T200 20T300 20T400 20T500 20T600 20T700 20T800 20T900 20T1000 20T1100 20T1200 20" />
+          <circle r="3" cy="20" data-process-bead />
+        </svg>
+        {steps.map((step) => <article key={step.id}>
+          <span className="atelier-step-number" aria-hidden="true">{step.id.padStart(2, '0')}</span>
+          <div className="atelier-process-photo">
+            {step.imageAvailable ? <Image src={step.image} alt={`${step.title} process`} fill sizes="(max-width: 768px) 76vw, 30vw" /> : <span>{step.title}</span>}
           </div>
-          <span className="home-process-frame-caption">01—06 / Made to measure</span>
-        </div>
-        <div className="home-process-list" ref={listRef}>
-          {steps.map((step, index) => (
-            <article
-              className={`home-process-step${activeIndex === index ? ' home-process-step-active' : ''}`}
-              key={step.id}
-            >
-              <div className="home-process-mobile-visual">
-                <StepImage step={step} />
-              </div>
-              <div className="home-process-copy">
-                <span className="home-process-number">{step.id.padStart(2, '0')}</span>
-                <h3>{step.title}</h3>
-                <p>{step.short}</p>
-                <span className="process-duration">{step.duration}</span>
-              </div>
-            </article>
-          ))}
-          <Link className="text-link home-process-link" href="/about">{homeContent.process.link}</Link>
-        </div>
+          <h3>{step.title}</h3><p>{step.short}</p><small>{step.duration}</small>
+        </article>)}
       </div>
-    </section>
-  );
+    </div>
+  </section>;
 }

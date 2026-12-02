@@ -1,0 +1,145 @@
+.atelier-home { --gutter: clamp(1.15rem, 6vw, 8rem); overflow-x: clip; }
+.atelier-home .eyebrow { color: var(--accent); font-size: .72rem; letter-spacing: .22em; }
+.atelier-home :is(h1,h2,h3,p,figure,dl,dd) { margin: 0; }
+.atelier-home :is(h1,h2,h3) { font-family: var(--font-serif), Georgia, serif; font-weight: 400; }
+.atelier-home :is(h1,h2) em { color: var(--accent); font-weight: inherit; }
+.atelier-section { padding: clamp(4.75rem, 10vw, 11rem) var(--gutter); border-top: 1px solid var(--line); }
+.atelier-heading { display: grid; gap: 1.15rem; margin-bottom: clamp(2rem, 5vw, 5rem); }
+.atelier-heading h2, .atelier-closing h2 { font-size: clamp(2.4rem, 6vw, 6rem); line-height: .98; letter-spacing: -.022em; max-width: 13ch; }
+.atelier-heading p:not(.eyebrow), .atelier-craft-caption p, .atelier-process p:not(.eyebrow), .atelier-hero-copy > p:not(.eyebrow) { color: var(--muted); font-size: 1rem; line-height: 1.7; }
+.atelier-hero { min-height: 100svh; display: grid; align-items: end; isolation: isolate; position: relative; overflow: clip; padding: clamp(7rem, 14vh, 11rem) var(--gutter) 7vh; }
+.atelier-hero-portrait, .atelier-hero::before, .atelier-hero-stage { position: absolute; inset: 0; z-index: -2; }
+.atelier-hero-portrait img { object-fit: cover; object-position: 64% center; }
+.atelier-hero-portrait { opacity: .48; background: radial-gradient(ellipse at 64% 40%, var(--plum-glow), var(--page) 75%); }
+.atelier-hero::before { content: ''; z-index: -1; background: linear-gradient(90deg, var(--page), color-mix(in srgb, var(--page) 87%, transparent) 29%, transparent 83%), linear-gradient(0deg, var(--page), transparent 70%); }
+.atelier-hero-copy { display: grid; gap: clamp(1rem, 2vh, 1.9rem); max-width: 65rem; }
+.atelier-hero h1 { font-size: clamp(3.2rem, 9.5vw, 10.5rem); line-height: .92; letter-spacing: -.02em; max-width: 12ch; }
+.atelier-hero-copy > p:not(.eyebrow) { max-width: 38ch; color: var(--text); }
+.atelier-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 1.2rem 2rem; }
+.atelier-actions .button-line, .atelier-studio-action { min-height: 46px; border: 1px solid var(--accent); padding-inline: 1.35rem; border-radius: 999px; }
+.atelier-scroll-cue { width: 1px; height: 2.7rem; border-left: 1px dashed var(--accent); transform-origin: top; animation: atelier-stitch 2.8s var(--ease-lux) infinite alternate; }
+@keyframes atelier-stitch { from { transform: scaleY(.28); opacity: .35; } }
+.atelier-hero-stage { display: none; }
+.atelier-badge { position: absolute; right: var(--gutter); bottom: 6vh; width: clamp(5rem, 9vw, 9rem); fill: var(--accent); animation: atelier-badge 42s linear infinite; }
+.atelier-badge text { font-size: 9px; letter-spacing: .11em; }
+@keyframes atelier-badge { to { transform: rotate(1turn); } }
+.atelier-home [data-thread] { stroke: var(--accent); stroke-width: 1; stroke-dasharray: 1; fill: none; }
+.atelier-crest-heading, .atelier-numbers h2 { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .7rem; }
+.atelier-crest-heading > :last-child, .atelier-numbers h2 span { color: var(--muted); }
+.atelier-crests { padding-block: clamp(2rem, 5vw, 5rem); }
+.atelier-marquee { overflow: hidden; margin-top: 1.5rem; border-bottom: 1px solid var(--line); }
+.atelier-crest-track, .atelier-crest-set { display: flex; width: max-content; }
+.atelier-crest-set span { min-width: max(18rem, 22vw); display: flex; align-items: center; gap: .9rem; padding: .75rem 1rem; color: var(--text); opacity: .55; transition: opacity .5s; }
+.atelier-crest-set img { filter: grayscale(1) brightness(2); object-fit: contain; transition: filter .5s; }
+.atelier-crest-set span:hover { opacity: 1; }
+.atelier-crest-set span:hover img { filter: drop-shadow(0 0 12px var(--accent)); }
+.atelier-numbers { padding-block: clamp(2.5rem, 6vw, 6rem); }
+.atelier-numbers dl { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 1rem; margin-top: 2rem; }
+.atelier-numbers dl > div { display: flex; flex-direction: column-reverse; gap: .3rem; padding-block: 1.1rem; position: relative; }
+.atelier-numbers dl > div::before { content: ''; position: absolute; inset: 0 0 auto; border-top: 1px solid var(--accent); transform-origin: left; transform: scaleX(0); transition: transform 1s var(--ease-lux); }
+.atelier-numbers[data-active=true] dl > div::before { transform: none; }
+.atelier-numbers dd { color: var(--accent); font: clamp(2.6rem, 6vw, 6.2rem)/1 var(--font-serif); }
+.atelier-numbers dt { color: var(--muted); }
+.atelier-category-rows { border-top: 1px solid var(--line); }
+.atelier-category { position: relative; display: grid; align-items: center; grid-template-columns: 3rem minmax(0,1fr) auto; gap: 1rem; border-bottom: 1px solid var(--line); padding: .75rem 0; min-height: 7rem; transition: opacity .45s; }
+.atelier-category-number { color: var(--muted); font-size: .8rem; }
+.atelier-category-name { position: relative; width: fit-content; font: clamp(2.75rem, 7vw, 8rem)/1.05 var(--font-serif); }
+.atelier-category-name::after { content: ''; position: absolute; inset: 100% 0 auto; border-top: 1px dashed var(--accent); transform-origin: left; transform: scaleX(0); transition: transform .6s var(--ease-lux); }
+.atelier-category-arrow { color: var(--accent); font-size: 1.8rem; transition: transform .5s var(--ease-lux); }
+.atelier-category:is(:hover,:focus-visible) .atelier-category-arrow { transform: rotate(45deg); }
+.atelier-category:is(:hover,:focus-visible) .atelier-category-name::after { transform: none; }
+.atelier-category-image { position: relative; display: grid; place-items: center; grid-column: 1 / -1; aspect-ratio: 2/1; overflow: hidden; background: linear-gradient(135deg,var(--plum-glow),var(--surface)); }
+.atelier-category-image img, .atelier-process-photo img, .atelier-craft-photo img { object-fit: cover; }
+.atelier-studio :is(#uniform-studio) { margin: 1.2rem 0 0; padding-inline: 0; width: 100%; max-width: none; }
+.atelier-studio-action { margin-top: 1.75rem; }
+.atelier-craft { display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: 8vw; }
+.atelier-craft-photo, .atelier-process-photo { position: relative; display: grid; place-items: center; overflow: hidden; background: linear-gradient(145deg,var(--plum-glow),var(--surface)); }
+.atelier-craft-photo { aspect-ratio: 4/5; }
+.atelier-craft-sequence { display: grid; gap: clamp(2rem, 8vw, 7rem); }
+.atelier-craft-thread { width: min(100%, 18rem); margin-top: 1.8rem; }
+.atelier-craft-caption { padding-top: 1.1rem; display: grid; gap: .3rem; }
+.atelier-craft-caption h3, .atelier-process h3 { font-size: clamp(1.7rem, 3vw, 3.2rem); line-height: 1; }
+.atelier-process-window { overflow: hidden; }
+.atelier-process-track { position: relative; display: grid; gap: 2rem; border-left: 1px dashed var(--accent); padding-left: 1.15rem; }
+.atelier-process article { position: relative; min-width: 0; display: grid; gap: .75rem; align-content: start; }
+.atelier-process-photo { aspect-ratio: 5/4; border-radius: 48% 48% 0 0 / 45% 45% 0 0; margin-top: 2rem; }
+.atelier-step-number { position: absolute; inset: -.6rem auto auto .15rem; z-index: 1; font: 6.4rem/.95 var(--font-serif); color: transparent; -webkit-text-stroke: 1px var(--accent); pointer-events: none; }
+.atelier-process-thread { display: none; }
+.atelier-process small { color: var(--accent); }
+.atelier-estimator { position: relative; isolation: isolate; overflow: hidden; }
+.atelier-estimator::before { content: ''; position: absolute; z-index: -1; inset: -25%; opacity: .45; background: repeating-linear-gradient(115deg,transparent 6%,var(--plum-glow) 14%,transparent 23%); animation: atelier-fold 40s var(--ease-inout) infinite alternate; }
+@keyframes atelier-fold { to { transform: translate3d(6%, -3%, 0); } }
+.atelier-estimator .bulk-estimator { border: 1px solid var(--line); background: color-mix(in srgb,var(--surface) 74%,transparent); backdrop-filter: blur(18px); box-shadow: inset 0 1px var(--line); }
+.atelier-estimator input:focus-visible { box-shadow: inset 0 -2px var(--accent); }
+.atelier-closing { position: relative; min-height: 100svh; display: grid; align-content: center; gap: 2rem; isolation: isolate; }
+.atelier-closing h2 { max-width: 15ch; font-size: clamp(3rem, 8vw, 9rem); }
+.atelier-bow { position: absolute; z-index: -1; right: var(--gutter); bottom: 14%; width: min(40vw, 30rem); opacity: .5; }
+@media (min-width: 1025px) and (pointer: fine) {
+  .atelier-hero-stage { display: block; inset: 6% 0 0 43%; perspective: 900px; z-index: -1; pointer-events: none; }
+  .atelier-hero-stage::after { content: ''; position: absolute; inset: 4%; opacity: 0; background: linear-gradient(110deg,transparent 30%,var(--accent) 48%,transparent 60%); mix-blend-mode: soft-light; animation: atelier-rim 7s var(--ease-inout) infinite; }
+  @keyframes atelier-rim { 0%,100% { opacity: 0; transform: translateX(-30%); } 48% { opacity: .35; } 76% { opacity: 0; transform: translateX(30%); } }
+  .atelier-garment { width: 56%; height: 80%; position: absolute; inset: 7% 0 auto auto; }
+  .atelier-garment img { object-fit: contain; }
+  .garment-0 { right: 35%; transform: rotate(-10deg); }
+  .garment-1 { right: 18%; transform: rotate(5deg); }
+  .garment-2 { right: 3%; transform: rotate(12deg); }
+  .garment-3,.garment-4,.garment-5 { top: 22%; right: 26%; opacity: 0; }
+  .atelier-hero-thread { position: absolute; inset: 0; height: 100%; width: 100%; opacity: .75; }
+  .atelier-category-image { z-index: 2; position: absolute; right: 16%; width: min(27vw, 29rem); border-radius: 2px; opacity: 0; pointer-events: none; clip-path: circle(0% at 50% 50%); transition: clip-path .65s var(--ease-lux), opacity .4s; }
+  .atelier-category:is(:hover,:focus-visible) .atelier-category-image { opacity: 1; clip-path: circle(80% at 50% 50%); }
+  .atelier-category-rows:has(.atelier-category:is(:hover,:focus-visible)) .atelier-category:not(:hover,:focus-visible) { opacity: .35; }
+}
+@media (min-width: 1025px) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .atelier-craft > header { position: sticky; top: 18vh; }
+  .atelier-process-track { display: flex; width: max-content; border: 0; gap: 4vw; padding: 2rem 0 4rem; }
+  .atelier-process article { width: clamp(19rem, 28vw, 31rem); }
+  .atelier-process-thread { display: block; position: absolute; inset: 19% 0 auto; width: 100%; height: 4rem; color: var(--accent); fill: currentColor; }
+}
+@media (max-width: 1024px), (pointer: coarse) {
+  .atelier-hero-portrait img { animation: atelier-drift-photo 27s var(--ease-inout) infinite alternate; }
+  @keyframes atelier-drift-photo { to { transform: scale(1.08); } }
+  .atelier-badge { display: none; }
+  .atelier-marquee:nth-of-type(3) { display: none; }
+  .atelier-crest-track { width: 100%; }
+  .atelier-crest-set { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .atelier-crest-set[aria-hidden=true] { display: none; }
+  .atelier-crest-set span { min-width: 0; padding-inline: .25rem; font-size: .8rem; }
+  .atelier-crest-set img { width: 2rem; height: auto; }
+}
+@media (max-width: 768px) {
+  .atelier-hero::before { background: linear-gradient(0deg,var(--page) 4%,color-mix(in srgb,var(--page) 70%,transparent) 45%,transparent); }
+  .atelier-numbers dl { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .atelier-craft { grid-template-columns: 1fr; gap: 0; }
+  .atelier-category { grid-template-columns: 2rem minmax(0,1fr) auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .atelier-home *, .atelier-home *::before, .atelier-home *::after { animation: none !important; transition: none !important; }
+  .atelier-numbers dl > div::before { transform: none; }
+  .atelier-hero-stage { display: none; }
+  .atelier-marquee:nth-of-type(3), .atelier-crest-set[aria-hidden=true] { display: none; }
+  .atelier-crest-track { width: 100%; }
+  .atelier-crest-set { display: grid; width: 100%; grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .atelier-crest-set span { min-width: 0; }
+}
+.atelier-craft-claims { display: none; }
+@media (min-width: 1025px) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .atelier-hero-portrait { opacity: .34; }
+  .atelier-craft > header { top: 14vh; margin-bottom: 0; }
+  .atelier-craft-claims { display: grid; }
+  .atelier-craft-claims > div { grid-area: 1 / 1; opacity: 0; transform: translateY(8px); transition: opacity .65s, transform .65s var(--ease-lux); }
+  .atelier-craft-claims > div[data-active=true] { opacity: 1; transform: none; }
+  .atelier-craft-claims h3 { font-size: clamp(1.55rem, 2.7vw, 2.8rem); }
+  .atelier-craft-caption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .atelier-craft-photo { max-height: 76svh; }
+}
+@media (min-width: 1025px) and (prefers-reduced-motion: reduce) {
+  .atelier-category-image { position: relative; right: auto; width: auto; opacity: 1; clip-path: none; }
+}
+.atelier-category-arrow { grid-column: 3; grid-row: 1; justify-self: end; }
+.atelier-crest-heading > p:nth-child(2) { color: var(--muted); }
+.atelier-marquee-pause { display: none; }
+@media (min-width: 1025px) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .atelier-marquee-pause { display: inline-block; color: var(--accent); border: 1px solid var(--line); border-radius: 999px; padding: .25rem .75rem; background: transparent; cursor: pointer; }
+  .atelier-marquee-pause[aria-pressed=true] { background: var(--surface); }
+}
+.atelier-studio #uniform-studio { animation: none; }

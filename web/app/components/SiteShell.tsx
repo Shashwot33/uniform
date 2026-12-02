@@ -7,20 +7,21 @@ import Footer from './Footer';
 import Navbar from './Navbar';
 import ScrollManager from './ScrollManager';
 import WhatsAppButton from './WhatsAppButton';
+import AtelierChrome from './AtelierChrome';
 
 type Props = {
   children: ReactNode;
-  backgroundImageAvailable: boolean;
 };
 
-export default function SiteShell({ children, backgroundImageAvailable }: Props) {
+export default function SiteShell({ children }: Props) {
   const pathname = usePathname();
   const studioPage = /^\/categories(?:\/(?:school|college|hospital))?$/.test(pathname);
 
   return (
     <>
-      <BackgroundVisual imageAvailable={backgroundImageAvailable} />
+      <BackgroundVisual />
       <ScrollManager />
+      <AtelierChrome pathname={pathname} />
       <Navbar />
       <main className="site-main">{children}</main>
       <Footer />

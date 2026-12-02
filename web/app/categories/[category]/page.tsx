@@ -8,6 +8,7 @@ import GenderToggle from '../../components/GenderToggle';
 import { resolvePieceArtwork } from '../../lib/catalog-images';
 import { catalog, categorySlugs, type CatalogGender } from '../../../data/catalog';
 import type { CategorySlug } from '../../../data/categories';
+import { uniformBuilderEnabled } from '../../../data/features';
 
 type Props = {
   params: Promise<{ category: string }>;
@@ -46,7 +47,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
   return (
     <div className="category-page">
       <UniformLookStudio key={category} mode="categories" category={category} />
-      <UniformBuilder key={gender} category={category} initialGender={gender} />
+      {uniformBuilderEnabled && <UniformBuilder key={gender} category={category} initialGender={gender} />}
       <header className="category-page-header page-wrap">
         <nav className="breadcrumbs" aria-label="Breadcrumb">
           <Link href="/categories">Categories</Link>
@@ -62,7 +63,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
         </div>
       </header>
 
-      <div className="page-wrap shop-category-content"><ShopCatalog category={category} key={gender} initialGender={gender} /></div>
+      <div id="uniform-catalog" className="page-wrap shop-category-content"><ShopCatalog category={category} key={gender} initialGender={gender} /></div>
 
       <nav className="category-scene-actions page-wrap" aria-label="Uniform enquiries">
         <Link className="button-line" href="/#estimator">Get a bulk estimate</Link>

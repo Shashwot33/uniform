@@ -9,7 +9,8 @@
     "test": "vitest run",
     "start": "next start --port 3000",
     "theme": "node scripts/theme-from-image.mjs",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "tryon:masks": "node scripts/tryon-masks.mjs"
   },
   "dependencies": {
     "gsap": "^3.13.0",

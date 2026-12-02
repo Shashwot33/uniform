@@ -7,6 +7,7 @@ import { useCart } from '../lib/cart-client';
 import { usePathname } from 'next/navigation';
 import gsap from 'gsap';
 import { categories } from '../../data/categories';
+import { tryOnEnabled } from '../../data/features';
 import { site } from '../../data/site';
 import { getPhoneHref } from '../lib/site-links';
 import SocialLinks from './SocialLinks';
@@ -114,6 +115,7 @@ export default function Navbar() {
       label: category.name,
       href: `/categories/${category.slug}`,
     })),
+    ...(tryOnEnabled ? [{ label: 'Try on', href: '/tryon' }] : []),
     { label: site.navigation.about, href: '/about' },
     { label: site.navigation.contact, href: '/contact' },
   ];
@@ -168,6 +170,14 @@ export default function Navbar() {
               ))}
             </div>
           </div>
+          {tryOnEnabled && <Link
+            className="nav-link"
+            href="/tryon"
+            data-active={isActive(pathname, '/tryon')}
+            onMouseEnter={(event) => positionUnderline(event.currentTarget)}
+          >
+            Try on
+          </Link>}
           <Link
             className="nav-link"
             href="/about"

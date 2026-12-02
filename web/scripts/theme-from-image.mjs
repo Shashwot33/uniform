@@ -1,41 +1,25 @@
 import { existsSync } from 'node:fs';
-import { mkdir, rm, writeFile } from 'node:fs/promises';
+import { mkdir } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import sharp from 'sharp';
 
 const root = process.cwd();
 const input = join(root, 'public', 'img', 'bg.jpg');
-const themeFile = join(root, 'app', 'theme.generated.css');
 const mobileOutput = join(root, 'public', 'img', 'bg-blur-800.webp');
 const desktopOutput = join(root, 'public', 'img', 'bg-blur-1600.webp');
 
 const fallbackPalette = {
-  page: '#0B0C10',
-  surface: '#121319',
-  text: '#ECE8E1',
-  muted: '#A09B92',
-  accent: '#D9A85B',
+  page: '#0D0A11',
+  surface: '#19141F',
+  text: '#EFE6D8',
+  muted: '#9C9186',
+  accent: '#C8AE82',
 };
 
-function cssForPalette(palette) {
-  return `:root {
-  --page: ${palette.page};
-  --surface: ${palette.surface};
-  --text: ${palette.text};
-  --muted: ${palette.muted};
-  --accent: ${palette.accent};
-  --line: color-mix(in srgb, var(--text) 14%, transparent);
-}
-`;
-}
+console.log('The site palette is maintained in app/theme.generated.css. Image analysis leaves it intact.');
 
 if (!existsSync(input)) {
-  await mkdir(dirname(themeFile), { recursive: true });
-  await writeFile(themeFile, cssForPalette(fallbackPalette));
-  await Promise.all([
-    rm(mobileOutput, { force: true }),
-    rm(desktopOutput, { force: true }),
-  ]);
+  console.log(JSON.stringify({ palette: fallbackPalette }, null, 2));
   process.exit(0);
 }
 
@@ -161,9 +145,7 @@ const palette = {
   accent: hex(accent),
 };
 
-await mkdir(dirname(themeFile), { recursive: true });
 await mkdir(dirname(mobileOutput), { recursive: true });
-await writeFile(themeFile, cssForPalette(palette));
 await Promise.all([
   sharp(input)
     .resize(800)

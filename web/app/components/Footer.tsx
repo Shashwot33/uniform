@@ -43,6 +43,9 @@ export default function Footer() {
       <p className="footer-watermark" aria-hidden="true">{site.brand}</p>
       <div className="footer-bottom">
         <p>© {site.year} {site.brand}</p>
+        <a href="#top" className="footer-top" aria-label="Back to top" data-magnetic>
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 20 17 7m-1 2c-3-3 2-7 4-5s-2 7-5 4M4 20c0-5 2-7 6-7" /></svg>
+        </a>
       </div>
     </footer>
   );

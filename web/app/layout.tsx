@@ -2,7 +2,6 @@ import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { Instrument_Serif, Schibsted_Grotesk } from 'next/font/google';
 import { site } from '../data/site';
-import { publicFileExists } from './lib/public-file';
 import SiteShell from './components/SiteShell';
 import './theme.generated.css';
 import './styles.css';
@@ -29,17 +28,11 @@ const schibstedGrotesk = Schibsted_Grotesk({
   display: 'swap',
 });
 
-export default async function RootLayout({ children }: { children: ReactNode }) {
-  const [desktopBackground, mobileBackground] = await Promise.all([
-    publicFileExists('/img/bg-blur-1600.webp'),
-    publicFileExists('/img/bg-blur-800.webp'),
-  ]);
-  const backgroundImageAvailable = desktopBackground && mobileBackground;
-
+export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className={`${instrumentSerif.variable} ${schibstedGrotesk.variable}`}>
-      <body>
-        <SiteShell backgroundImageAvailable={backgroundImageAvailable}>
+      <body id="top">
+        <SiteShell>
           {children}
         </SiteShell>
       </body>
