@@ -4,11 +4,10 @@ import { notFound } from 'next/navigation';
 import UniformBuilder from '../../components/UniformBuilder';
 import UniformLookStudio from '../../components/UniformLookStudio';
 import ShopCatalog from '../../components/ShopCatalog';
-import GenderToggle from '../../components/GenderToggle';
-import { resolvePieceArtwork } from '../../lib/catalog-images';
+import styles from '../../components/ShopCatalog.module.css';
 import { catalog, categorySlugs, type CatalogGender } from '../../../data/catalog';
 import type { CategorySlug } from '../../../data/categories';
-import { uniformBuilderEnabled } from '../../../data/features';
+import { uniformBuilderEnabled, uniformLookStudioEnabled } from '../../../data/features';
 
 type Props = {
   params: Promise<{ category: string }>;
@@ -45,27 +44,24 @@ export default async function CategoryPage({ params, searchParams }: Props) {
   const entry = catalog[category];
 
   return (
-    <div className="category-page">
-      <UniformLookStudio key={category} mode="categories" category={category} />
-      {uniformBuilderEnabled && <UniformBuilder key={gender} category={category} initialGender={gender} />}
-      <header className="category-page-header page-wrap">
-        <nav className="breadcrumbs" aria-label="Breadcrumb">
+    <div className={styles.page}>
+      <header className={styles.header}>
+        <nav className={styles.crumbs} aria-label="Breadcrumb">
           <Link href="/categories">Categories</Link>
           <span aria-hidden="true">/</span>
           <span aria-current="page">{entry.name}</span>
         </nav>
-        <div className="category-page-title-row">
-          <div>
-            <p className="eyebrow">{entry.description}</p>
-            <h1 className="display-heading">{entry.name}</h1>
-          </div>
-          <GenderToggle category={category} gender={gender} />
-        </div>
+        <h1>{entry.name} <em>uniforms</em></h1>
+        <p>{entry.description}</p>
       </header>
 
-      <div id="uniform-catalog" className="page-wrap shop-category-content"><ShopCatalog category={category} key={gender} initialGender={gender} /></div>
+      <div id="uniform-catalog"><ShopCatalog category={category} key={gender} initialGender={gender} /></div>
+      {(uniformLookStudioEnabled || uniformBuilderEnabled) && <div className={styles.preview}>
+        {uniformLookStudioEnabled && <UniformLookStudio key={category} mode="categories" category={category} />}
+        {uniformBuilderEnabled && <UniformBuilder key={gender} category={category} initialGender={gender} />}
+      </div>}
 
-      <nav className="category-scene-actions page-wrap" aria-label="Uniform enquiries">
+      <nav className={styles.actions} aria-label="Uniform enquiries">
         <Link className="button-line" href="/#estimator">Get a bulk estimate</Link>
         <Link className="text-link" href="/contact">Ask about this set</Link>
       </nav>

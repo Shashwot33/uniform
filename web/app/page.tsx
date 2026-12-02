@@ -2,13 +2,13 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 import { homeContent } from '../data/home';
-import { tryOnEnabled } from '../data/features';
-import { categories } from '../data/categories';
+import { tryOnEnabled, uniformLookStudioEnabled } from '../data/features';
 import { processSteps } from '../data/process';
 import { schoolLogos } from '../data/logos';
 import { site } from '../data/site';
 import BulkEstimator from './components/BulkEstimator';
 import HomeHero from './components/HomeHero';
+import HomeCollections from './components/HomeCollections';
 import HomeProcess from './components/HomeProcess';
 import HomeMotion from './components/HomeMotion';
 import AtelierNumbers from './components/AtelierNumbers';
@@ -25,12 +25,9 @@ async function photo(path: string) {
 }
 
 export default async function HomePage() {
-  const [logos, steps, hero, categoryPhotos, craftPhotos] = await Promise.all([
+  const [logos, steps, craftPhotos] = await Promise.all([
     Promise.all(schoolLogos.map(async (logo) => ({ ...logo, available: await publicFileExists(logo.file) }))),
     Promise.all(processSteps.map(async (step) => ({ ...step, imageAvailable: await publicFileExists(step.image) }))),
-    photo('/home/hero-atelier.webp'),
-    Promise.all(categories.map(async ({ slug }) =>
-      await photo(`/home/cat-${slug}.webp`) ?? await photo(`/uniform-studio/collections/${slug}-1.webp`))),
     Promise.all(homeContent.craft.map(async ({ image }, index) =>
       await photo(`/home/${image}.webp`) ?? await photo(`/img/process/step-${index + 3}.webp`))),
   ]);
@@ -38,7 +35,7 @@ export default async function HomePage() {
 
   return <div className="atelier-home">
     <HomeMotion />
-    <HomeHero image={hero ?? '/img/uniform-atelier.webp'} />
+    <HomeHero />
     <section className="atelier-crests atelier-section" aria-label={homeContent.partners.label} data-warmth=".7">
       <div className="atelier-crest-heading"><p className="eyebrow">02 / {homeContent.partners.label}</p>
         <p>{logos.length} {homeContent.partners.countLabel}</p><AtelierMarqueePause /></div>
@@ -53,26 +50,12 @@ export default async function HomePage() {
       </div>)}
     </section>
     <AtelierNumbers />
-    <section className="atelier-categories atelier-section" aria-labelledby="atelier-category-title" data-warmth="1">
-      <header className="atelier-heading"><p className="eyebrow">04 / The collections</p>
-        <h2 id="atelier-category-title" data-reveal-heading>Uniforms for <em>your institution.</em></h2></header>
-      <div className="atelier-category-rows">
-        {categories.map((category, index) => <Link className="atelier-category" key={category.slug}
-            href={`/categories/${category.slug}`} data-cursor="view">
-          <span className="atelier-category-number">{category.number}</span>
-          <span className="atelier-category-name">{category.name}</span>
-          <span className="atelier-category-image" aria-hidden="true">
-            {categoryPhotos[index] ? <Image src={categoryPhotos[index]} alt="" fill sizes="(max-width: 959px) 90vw, 28vw" /> : category.name}
-          </span>
-          <span className="atelier-category-arrow" aria-hidden="true">↗</span>
-        </Link>)}
-      </div>
-    </section>
-    <div className="atelier-studio atelier-section" data-warmth=".35">
+    <HomeCollections />
+    {(uniformLookStudioEnabled || tryOnEnabled) && <div className="atelier-studio atelier-section" data-warmth=".35">
       <p className="eyebrow">05 / The fitting room</p>
-      <UniformLookStudio atelier />
+      {uniformLookStudioEnabled && <UniformLookStudio atelier />}
       {tryOnEnabled && <Link className="button-line atelier-studio-action" data-magnetic href="/tryon">Open the full try-on <span aria-hidden="true">↗</span></Link>}
-    </div>
+    </div>}
     <section className="atelier-craft atelier-section" data-warmth=".55" aria-labelledby="atelier-craft-title">
       <header className="atelier-heading">
         <p className="eyebrow">06 / In the workshop</p>

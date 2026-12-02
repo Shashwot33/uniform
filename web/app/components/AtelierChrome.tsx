@@ -64,7 +64,9 @@ export default function AtelierChrome({ pathname }: { pathname: string }) {
       const pointer = (event: PointerEvent) => {
         if (event.pointerType !== 'mouse') return;
         const target = event.target instanceof Element ? event.target : null;
-        if (pathname === '/' && ring.current && dot.current && !document.querySelector('[aria-expanded=true].mobile-menu-toggle')) {
+        if (target?.closest('[data-studio-cursor]')) {
+          document.documentElement.classList.remove('atelier-pointer');
+        } else if (pathname === '/' && ring.current && dot.current && !document.querySelector('[aria-expanded=true].mobile-menu-toggle')) {
           document.documentElement.classList.add('atelier-pointer');
           x?.(event.clientX); y?.(event.clientY);
           dot.current.style.transform = `translate(${event.clientX}px,${event.clientY}px)`;

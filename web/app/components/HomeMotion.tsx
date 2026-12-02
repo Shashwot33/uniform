@@ -5,17 +5,37 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
 
+const desktopHero = '(min-width: 1025px) and (hover: hover) and (pointer: fine)';
+
+function revealOutfit(timeline: gsap.core.Timeline, look: HTMLElement, at: number) {
+  const assembled = look.querySelector('.hero-assembled');
+  const exploded = look.querySelector('.hero-exploded');
+  const scanner = look.querySelector('.hero-scan');
+  return timeline
+    .fromTo(scanner, { yPercent: 0, opacity: 0 }, { yPercent: 100, opacity: 1, duration: .64, ease: 'none' }, at)
+    .fromTo(exploded, { clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0% 0)', duration: .64, ease: 'none' }, at)
+    .fromTo(assembled, { clipPath: 'inset(0% 0 0 0)' }, { clipPath: 'inset(100% 0 0 0)', duration: .64, ease: 'none' }, at)
+    .to(scanner, { opacity: 0, duration: .14 }, at + .64)
+    .fromTo(look.querySelector('.hero-look-flash'), { opacity: 0 }, { opacity: .7, duration: .2, yoyo: true, repeat: 1 }, at + .54)
+    .to(exploded, { scale: 1.065, duration: .38, ease: 'power2.out' }, at + .58);
+}
+
 export default function HomeMotion() {
   useEffect(() => {
     const home = document.querySelector<HTMLElement>('.atelier-home');
     if (!home) return;
     gsap.registerPlugin(ScrollTrigger, SplitText);
     const media = gsap.matchMedia();
+    const hero = home.querySelector<HTMLElement>('.atelier-hero');
+    const looks = gsap.utils.toArray<HTMLElement>('.hero-look', hero ?? home);
     media.add('(prefers-reduced-motion: no-preference)', () => {
       const splits = [...home.querySelectorAll<HTMLElement>('[data-reveal-heading]')].map((element) => SplitText.create(element, {
         type: 'lines', mask: 'lines', autoSplit: true,
         onSplit(self) {
           const hero = element.id === 'home-hero-title';
+          if (element.id === 'atelier-category-title') {
+            self.masks.forEach((mask) => mask.classList.add('atelier-collection-mask'));
+          }
           return gsap.from(self.lines, {
             yPercent: 110, stagger: .09, duration: 1.1, ease: 'expo.out',
             delay: hero && document.documentElement.classList.contains('atelier-loading') ? .45 : 0,
@@ -45,34 +65,83 @@ export default function HomeMotion() {
       });
       return () => splits.forEach((split) => split.revert());
     });
-    media.add('(min-width: 1025px) and (pointer: fine) and (prefers-reduced-motion: no-preference)', () => {
-      const hero = home.querySelector<HTMLElement>('.atelier-hero')!;
-      const stage = hero.querySelector<HTMLElement>('.atelier-hero-stage')!;
-      const pieces = gsap.utils.toArray<HTMLElement>('.atelier-garment', stage);
-      const tiltX = gsap.quickTo(stage, 'rotationY', { duration: 1, ease: 'power3' });
-      const tiltY = gsap.quickTo(stage, 'rotationX', { duration: 1, ease: 'power3' });
-      const float = pieces.map((piece) => gsap.quickTo(piece.firstElementChild, 'x', { duration: 1, ease: 'power3' }));
-      const tilt = (event: PointerEvent) => {
-        const x = event.clientX / innerWidth - .5;
-        tiltX(x * 12);
-        tiltY((.5 - event.clientY / innerHeight) * 12);
-        float.forEach((move, index) => move(x * (index + 1) * 5));
-      };
-      const reset = () => { tiltX(0); tiltY(0); float.forEach((move) => move(0)); };
-      hero.addEventListener('pointermove', tilt);
-      hero.addEventListener('pointerleave', reset);
-      const heroScroll = gsap.timeline({ scrollTrigger: {
-        trigger: hero, start: 'top top', end: '+=220%', pin: true, scrub: .85, anticipatePin: 1,
-      } });
-      heroScroll.fromTo(stage.querySelector('[data-thread]'), { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: .85 }, 0)
-        .to(pieces, {
-          xPercent: (index) => [-44, 21, 54, -48, 23, 55][index],
-          yPercent: (index) => [-30, -48, -24, 25, 37, 29][index],
-          rotation: (index) => [-18, 13, 18, -12, 8, 22][index],
-          scale: 1.12, opacity: 1, duration: .85,
-        }, 0)
-        .to(stage, { opacity: 0, clipPath: 'ellipse(90% 0% at 50% 0%)', duration: .23 }, .83);
+    if (hero) {
+      media.add({ desktop: desktopHero, motion: '(prefers-reduced-motion: no-preference)' }, ({ conditions }) => {
+        if (!conditions?.motion) return;
+        const entry = looks.map((look) => look.querySelector('.hero-look-entry'));
+        gsap.from(entry, {
+          opacity: 0, y: 50, filter: 'blur(4px)', duration: .72, stagger: .16, ease: 'power3.out',
+          delay: document.documentElement.classList.contains('atelier-loading') ? 1.36 : .9,
+          clearProps: 'opacity,transform,filter',
+        });
+        if (!conditions.desktop) {
+          looks.forEach((look) => revealOutfit(gsap.timeline({
+            scrollTrigger: { trigger: look, start: 'top 76%', once: true },
+          }), look, 0));
+          return;
+        }
 
+        const workroom = hero.querySelector('.hero-workroom')!;
+        const copy = hero.querySelector('.atelier-hero-copy');
+        const stageX = gsap.quickTo(workroom, 'rotationY', { duration: .65, ease: 'power3.out' });
+        const stageY = gsap.quickTo(workroom, 'rotationX', { duration: .65, ease: 'power3.out' });
+        const depth = looks.map((look) => gsap.quickTo(look.querySelector('.hero-look-depth'), 'x', { duration: .6, ease: 'power3.out' }));
+        const reset = () => { stageX(0); stageY(0); depth.forEach((move) => move(0)); };
+        const move = (event: PointerEvent) => {
+          if (event.pointerType !== 'mouse' || hero.dataset.sequence === 'active') return;
+          const bounds = hero.getBoundingClientRect();
+          const x = (event.clientX - bounds.left) / bounds.width - .5;
+          const y = (event.clientY - bounds.top) / bounds.height - .5;
+          stageX(x * 8);
+          stageY(-y * 6);
+          depth.forEach((adjust, index) => adjust(x * (10 + 8 * index)));
+        };
+        hero.addEventListener('pointermove', move);
+        hero.addEventListener('pointerleave', reset);
+
+        const sequence = gsap.timeline({
+          defaults: { ease: 'power2.inOut' },
+          scrollTrigger: {
+            id: 'hero-exploded-looks', trigger: hero, start: 'top top', end: () => '+=' + Math.round(innerHeight * 2.5),
+            pin: true, scrub: .45, anticipatePin: 1, invalidateOnRefresh: true,
+          },
+          onUpdate(this: gsap.core.Timeline) {
+            const active = this.progress() > .012 && this.progress() < .985;
+            if (active && hero.dataset.sequence !== 'active') reset();
+            hero.dataset.sequence = active ? 'active' : 'idle';
+          },
+        });
+        sequence.to(copy, { autoAlpha: 0, y: -24, duration: .65 }, 0);
+        looks.forEach((look, index) => {
+          const at = .6 + index * 3.55;
+          const others = looks.filter((other) => other !== look);
+          const caption = look.querySelector('.hero-look-caption');
+          const leaders = look.querySelectorAll('.hero-leader');
+          const labels = look.querySelectorAll('.hero-look-caption a');
+          const exploded = look.querySelector('.hero-exploded');
+          const assembled = look.querySelector('.hero-assembled');
+          sequence.to(others, { opacity: .08, duration: .48 }, at)
+            .to(look, { x: () => hero.clientWidth / 2 - look.offsetLeft, scale: 1.12, duration: .5 }, at);
+          revealOutfit(sequence, look, at + .5);
+          sequence.to(caption, { autoAlpha: 1, duration: .18 }, at + 1.05)
+            .fromTo(leaders, { scaleX: 0 }, { scaleX: 1, stagger: .08, duration: .3 }, at + 1.08)
+            .fromTo(labels, { opacity: 0, x: -8 }, { opacity: 1, x: 0, stagger: .08, duration: .34 }, at + 1.13)
+            .to(caption, { autoAlpha: 0, duration: .28 }, at + 2.35)
+            .to(exploded, { clipPath: 'inset(0 0 100% 0)', scale: 1, duration: .45 }, at + 2.55)
+            .to(assembled, { clipPath: 'inset(0% 0 0 0)', duration: .45 }, at + 2.55)
+            .to(look, { x: 0, scale: 1, duration: .45 }, at + 3)
+            .to(others, { opacity: 1, duration: .45 }, at + 3);
+        });
+        sequence.to(copy, { autoAlpha: 1, y: 0, duration: .42 }, '>');
+        ScrollTrigger.sort();
+        return () => {
+          hero.removeEventListener('pointermove', move);
+          hero.removeEventListener('pointerleave', reset);
+          delete hero.dataset.sequence;
+        };
+      });
+    }
+    media.add('(min-width: 1025px) and (pointer: fine) and (prefers-reduced-motion: no-preference)', () => {
       const viewport = home.querySelector<HTMLElement>('.atelier-process-window')!;
       const track = viewport.querySelector<HTMLElement>('.atelier-process-track')!;
       const travel = () => Math.max(0, track.scrollWidth - viewport.clientWidth);
@@ -83,14 +152,6 @@ export default function HomeMotion() {
         .fromTo(track.querySelector('[data-thread]'), { strokeDashoffset: 1 }, { strokeDashoffset: 0, ease: 'none' }, 0)
         .fromTo(track.querySelector('[data-process-bead]'), { attr: { cx: 0 } }, { attr: { cx: 1200 }, ease: 'none' }, 0);
 
-      const photos = [...home.querySelectorAll<HTMLElement>('.atelier-category')];
-      const cleanup = photos.map((row) => {
-        const preview = row.querySelector('.atelier-category-image');
-        const follow = gsap.quickTo(preview, 'x', { duration: .7, ease: 'power3' });
-        const move = (event: PointerEvent) => follow((event.clientX / innerWidth - .5) * 170);
-        row.addEventListener('pointermove', move);
-        return () => row.removeEventListener('pointermove', move);
-      });
       home.querySelectorAll('.atelier-craft-photo img').forEach((image) => gsap.to(image, {
         yPercent: 8, scale: 1.12, ease: 'none',
         scrollTrigger: { trigger: image.parentElement, start: 'top bottom', end: 'bottom top', scrub: true },
@@ -120,11 +181,8 @@ export default function HomeMotion() {
       window.addEventListener('atelier-scroll', speed);
       window.addEventListener('atelier-marquee-pause', pauseMarquee);
       return () => {
-        hero.removeEventListener('pointermove', tilt);
-        hero.removeEventListener('pointerleave', reset);
         window.removeEventListener('atelier-scroll', speed);
         window.removeEventListener('atelier-marquee-pause', pauseMarquee);
-        cleanup.forEach((remove) => remove());
       };
     });
     return () => {
